@@ -96,9 +96,9 @@ const FUNS = {
 // Titel der vier Felder
 const TITLES = [
   [{i: "f"}, "(", {i: "x"}, ")"],
-  [{i: "f"}, " ′(", {i: "x"}, ") = ", {frac: [["d", {i: "f"}], ["d", {i: "x"}]]}],
-  [{i: "f"}, " ″(", {i: "x"}, ") = ", {frac: [["d", {sup: "2"}, {i: "f"}], ["d", {i: "x"}, {sup: "2"}]]}],
-  [{i: "f"}, " ‴(", {i: "x"}, ")"],
+  [{frac: [["d", {i: "f"}], ["d", {i: "x"}]]}, "  oder  ", {i: "f"}, " ′(", {i: "x"}, ")"],
+  [{frac: [["d", {sup: "2"}, {i: "f"}], ["d", {i: "x"}, {sup: "2"}]]}, "  oder  ", {i: "f"}, " ″(", {i: "x"}, ")"],
+  [{frac: [["d", {sup: "3"}, {i: "f"}], ["d", {i: "x"}, {sup: "3"}]]}, "  oder  ", {i: "f"}, " ‴(", {i: "x"}, ")"],
 ];
 // Schritt 1: Tangente an f zeichnet f′. Schritt 2: Tangente an f′ zeichnet f″. Schritt 3: f″ → f‴.
 let fun = FUNS.kubisch, step = 1, s = 0, playing = false, last = null;   // s in [0, 1]: Position des Punkts

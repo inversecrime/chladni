@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-03T09:12:54.603628</dc:date>
+    <dc:date>2026-12-03T09:16:50.197946</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -124,7 +124,7 @@ L 420.520073 105.07642
 L 424.39371 97.690707 
 L 426.976135 92.549931 
 L 426.976135 92.549931 
-" clip-path="url(#p6b768ae463)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p699af549e4)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 21.6 242.36952 
@@ -530,7 +530,7 @@ L 847.38377 108.693802
 L 855.131045 99.141546 
 L 860.295895 92.549931 
 L 860.295895 92.549931 
-" clip-path="url(#p39c23e0bb9)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#pd51582d2f6)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_6">
     <path d="M 454.91976 242.36952 
@@ -543,8 +543,8 @@ L 879.59952 242.36952
 " style="fill: none; stroke: #2d373c; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_2">
-    <!-- Ableitung   $f^{\prime}(x) = \dfrac{df}{dx}$ -->
-    <g style="fill: #1f6f8b" transform="translate(557.36964 52.18) scale(0.22 -0.22)">
+    <!-- Ableitung   $\dfrac{df}{dx}$  oder  $f^{\prime}(x)$ -->
+    <g style="fill: #1f6f8b" transform="translate(534.04964 52.18) scale(0.22 -0.22)">
      <defs>
       <path id="Inter-Regular-2" d="M 163 0 
 L 1853 4656 
@@ -680,45 +680,6 @@ Q 897 1238 1150 897
 Q 1403 556 1894 556 
 z
 " transform="scale(0.015625)"/>
-      <path id="Cmsy10-49" d="M 225 347 
-Q 184 359 184 409 
-L 966 3316 
-Q 1003 3434 1093 3506 
-Q 1184 3578 1300 3578 
-Q 1450 3578 1564 3479 
-Q 1678 3381 1678 3231 
-Q 1678 3166 1644 3084 
-L 488 319 
-Q 466 275 428 275 
-Q 394 275 320 306 
-Q 247 338 225 347 
-z
-" transform="scale(0.015625)"/>
-      <path id="Cmr10-29" d="M 481 850 
-Q 428 850 393 890 
-Q 359 931 359 978 
-Q 359 1031 393 1068 
-Q 428 1106 481 1106 
-L 4500 1106 
-Q 4547 1106 4581 1068 
-Q 4616 1031 4616 978 
-Q 4616 931 4581 890 
-Q 4547 850 4500 850 
-L 481 850 
-z
-M 481 2094 
-Q 428 2094 393 2131 
-Q 359 2169 359 2222 
-Q 359 2269 393 2309 
-Q 428 2350 481 2350 
-L 4500 2350 
-Q 4547 2350 4581 2309 
-Q 4616 2269 4616 2222 
-Q 4616 2169 4581 2131 
-Q 4547 2094 4500 2094 
-L 481 2094 
-z
-" transform="scale(0.015625)"/>
       <path id="Cmmi10-51" d="M 1113 -72 
 Q 709 -72 476 233 
 Q 244 538 244 953 
@@ -766,6 +727,72 @@ Q 722 450 817 273
 Q 913 97 1119 97 
 z
 " transform="scale(0.015625)"/>
+      <path id="Inter-Regular-255" d="M 1803 -75 
+Q 1369 -75 1034 147 
+Q 700 369 512 775 
+Q 325 1181 325 1738 
+Q 325 2291 514 2695 
+Q 703 3100 1037 3319 
+Q 1372 3538 1806 3538 
+Q 2147 3538 2347 3425 
+Q 2547 3313 2655 3170 
+Q 2763 3028 2819 2934 
+L 2863 2934 
+L 2863 4656 
+L 3425 4656 
+L 3425 0 
+L 2881 0 
+L 2881 541 
+L 2819 541 
+Q 2763 444 2652 298 
+Q 2541 153 2339 39 
+Q 2138 -75 1803 -75 
+z
+M 1888 428 
+Q 2363 428 2616 793 
+Q 2869 1159 2869 1744 
+Q 2869 2322 2620 2678 
+Q 2372 3034 1888 3034 
+Q 1556 3034 1336 2862 
+Q 1116 2691 1006 2398 
+Q 897 2106 897 1744 
+Q 897 1378 1008 1079 
+Q 1119 781 1341 604 
+Q 1563 428 1888 428 
+z
+" transform="scale(0.015625)"/>
+      <path id="Inter-Regular-354" d="M 494 0 
+L 494 3494 
+L 1038 3494 
+L 1038 2956 
+L 1075 2956 
+Q 1172 3222 1420 3383 
+Q 1669 3544 1981 3544 
+Q 2044 3544 2130 3541 
+Q 2216 3538 2266 3534 
+L 2266 2969 
+Q 2241 2975 2141 2987 
+Q 2041 3000 1928 3000 
+Q 1550 3000 1303 2770 
+Q 1056 2541 1056 2188 
+L 1056 0 
+L 494 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="Cmsy10-49" d="M 225 347 
+Q 184 359 184 409 
+L 966 3316 
+Q 1003 3434 1093 3506 
+Q 1184 3578 1300 3578 
+Q 1450 3578 1564 3479 
+Q 1678 3381 1678 3231 
+Q 1678 3166 1644 3084 
+L 488 319 
+Q 466 275 428 275 
+Q 394 275 320 306 
+Q 247 338 225 347 
+z
+" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#Inter-Regular-2" transform="translate(0 0.83358)"/>
      <use xlink:href="#Inter-Regular-242" transform="translate(68.994141 0.83358)"/>
@@ -779,21 +806,28 @@ z
      <use xlink:href="#Inter-Regular-6f1" transform="translate(449.21875 0.83358)"/>
      <use xlink:href="#Inter-Regular-6f1" transform="translate(477.34375 0.83358)"/>
      <use xlink:href="#Inter-Regular-6f1" transform="translate(505.46875 0.83358)"/>
-     <use xlink:href="#Cmmi10-57" transform="translate(533.59375 0.83358)"/>
-     <use xlink:href="#Cmsy10-49" transform="translate(599.259791 42.122814) scale(0.7)"/>
-     <use xlink:href="#Cmr10-77" transform="translate(624.223371 0.83358)"/>
-     <use xlink:href="#Cmmi10-3f" transform="translate(663.04173 0.83358)"/>
-     <use xlink:href="#Cmr10-44" transform="translate(720.121808 0.83358)"/>
-     <use xlink:href="#Cmr10-29" transform="translate(778.940225 0.83358)"/>
-     <use xlink:href="#Cmmi10-51" transform="translate(886.875829 68.484375)"/>
-     <use xlink:href="#Cmmi10-57" transform="translate(938.877782 68.484375)"/>
-     <use xlink:href="#Cmmi10-51" transform="translate(882.875829 -67.761543)"/>
-     <use xlink:href="#Cmmi10-3f" transform="translate(934.877782 -67.761543)"/>
-     <path d="M 882.875829 22.70858 
-L 882.875829 28.95858 
-L 991.95786 28.95858 
-L 991.95786 22.70858 
-L 882.875829 22.70858 
+     <use xlink:href="#Cmmi10-51" transform="translate(543.84375 68.484375)"/>
+     <use xlink:href="#Cmmi10-57" transform="translate(595.845703 68.484375)"/>
+     <use xlink:href="#Cmmi10-51" transform="translate(539.84375 -67.761543)"/>
+     <use xlink:href="#Cmmi10-3f" transform="translate(591.845703 -67.761543)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(655.175781 0.83358)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(683.300781 0.83358)"/>
+     <use xlink:href="#Inter-Regular-316" transform="translate(711.425781 0.83358)"/>
+     <use xlink:href="#Inter-Regular-255" transform="translate(771.386719 0.83358)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(832.617188 0.83358)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(890.917969 0.83358)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(928.564453 0.83358)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(956.689453 0.83358)"/>
+     <use xlink:href="#Cmmi10-57" transform="translate(984.814453 0.83358)"/>
+     <use xlink:href="#Cmsy10-49" transform="translate(1050.480494 42.122814) scale(0.7)"/>
+     <use xlink:href="#Cmr10-77" transform="translate(1075.444074 0.83358)"/>
+     <use xlink:href="#Cmmi10-3f" transform="translate(1114.262433 0.83358)"/>
+     <use xlink:href="#Cmr10-44" transform="translate(1171.342511 0.83358)"/>
+     <path d="M 539.84375 22.70858 
+L 539.84375 28.95858 
+L 648.925781 28.95858 
+L 648.925781 22.70858 
+L 539.84375 22.70858 
 z
 "/>
     </g>
@@ -815,7 +849,7 @@ z
     <path d="M 40.903625 451.429589 
 L 426.976135 326.579931 
 L 426.976135 326.579931 
-" clip-path="url(#p46ed90efe7)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p768fc92414)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_9">
     <path d="M 21.6 476.39952 
@@ -828,8 +862,8 @@ L 446.27976 476.39952
 " style="fill: none; stroke: #2d373c; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_3">
-    <!-- zweite Ableitung   $f^{\prime\prime}(x) = \dfrac{d^2 f}{dx^2}$ -->
-    <g style="fill: #1f6f8b" transform="translate(78.94988 282.69) scale(0.22 -0.22)">
+    <!-- zweite Ableitung   $\dfrac{d^2 f}{dx^2}$  oder  $f^{\prime\prime}(x)$ -->
+    <g style="fill: #1f6f8b" transform="translate(55.62988 282.69) scale(0.22 -0.22)">
      <defs>
       <path id="Inter-Regular-3fe" d="M 394 0 
 L 394 419 
@@ -935,24 +969,31 @@ z
      <use xlink:href="#Inter-Regular-6f1" transform="translate(787.939453 0.433408)"/>
      <use xlink:href="#Inter-Regular-6f1" transform="translate(816.064453 0.433408)"/>
      <use xlink:href="#Inter-Regular-6f1" transform="translate(844.189453 0.433408)"/>
-     <use xlink:href="#Cmmi10-57" transform="translate(872.314453 0.433408)"/>
-     <use xlink:href="#Cmsy10-49" transform="translate(937.980494 41.722643) scale(0.7)"/>
-     <use xlink:href="#Cmsy10-49" transform="translate(957.223658 41.722643) scale(0.7)"/>
-     <use xlink:href="#Cmr10-77" transform="translate(982.187238 0.433408)"/>
-     <use xlink:href="#Cmmi10-3f" transform="translate(1021.005597 0.433408)"/>
-     <use xlink:href="#Cmr10-44" transform="translate(1078.085675 0.433408)"/>
-     <use xlink:href="#Cmr10-29" transform="translate(1136.904092 0.433408)"/>
-     <use xlink:href="#Cmmi10-51" transform="translate(1241.839696 68.084203)"/>
-     <use xlink:href="#Cmr10-31" transform="translate(1310.394487 109.373437) scale(0.7)"/>
-     <use xlink:href="#Cmmi10-57" transform="translate(1351.114903 68.084203)"/>
-     <use xlink:href="#Cmmi10-51" transform="translate(1240.839696 -84.357388)"/>
-     <use xlink:href="#Cmmi10-3f" transform="translate(1292.841649 -84.357388)"/>
-     <use xlink:href="#Cmr10-31" transform="translate(1361.181909 -43.068154) scale(0.7)"/>
-     <path d="M 1240.839696 22.308408 
-L 1240.839696 28.558408 
-L 1401.902325 28.558408 
-L 1401.902325 22.308408 
-L 1240.839696 22.308408 
+     <use xlink:href="#Cmmi10-51" transform="translate(879.564453 68.084203)"/>
+     <use xlink:href="#Cmr10-31" transform="translate(948.119244 109.373437) scale(0.7)"/>
+     <use xlink:href="#Cmmi10-57" transform="translate(988.83966 68.084203)"/>
+     <use xlink:href="#Cmmi10-51" transform="translate(878.564453 -84.357388)"/>
+     <use xlink:href="#Cmmi10-3f" transform="translate(930.566406 -84.357388)"/>
+     <use xlink:href="#Cmr10-31" transform="translate(998.906666 -43.068154) scale(0.7)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1045.877082 0.433408)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1074.002082 0.433408)"/>
+     <use xlink:href="#Inter-Regular-316" transform="translate(1102.127082 0.433408)"/>
+     <use xlink:href="#Inter-Regular-255" transform="translate(1162.088019 0.433408)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(1223.318488 0.433408)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(1281.619269 0.433408)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1319.265754 0.433408)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1347.390754 0.433408)"/>
+     <use xlink:href="#Cmmi10-57" transform="translate(1375.515754 0.433408)"/>
+     <use xlink:href="#Cmsy10-49" transform="translate(1441.181795 41.722643) scale(0.7)"/>
+     <use xlink:href="#Cmsy10-49" transform="translate(1460.424959 41.722643) scale(0.7)"/>
+     <use xlink:href="#Cmr10-77" transform="translate(1485.388538 0.433408)"/>
+     <use xlink:href="#Cmmi10-3f" transform="translate(1524.206898 0.433408)"/>
+     <use xlink:href="#Cmr10-44" transform="translate(1581.286976 0.433408)"/>
+     <path d="M 878.564453 22.308408 
+L 878.564453 28.558408 
+L 1039.627082 28.558408 
+L 1039.627082 22.308408 
+L 878.564453 22.308408 
 z
 "/>
     </g>
@@ -974,7 +1015,7 @@ z
     <path d="M 474.223385 326.579931 
 L 860.295895 326.579931 
 L 860.295895 326.579931 
-" clip-path="url(#p0f0372edc1)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p295f80983e)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_12">
     <path d="M 454.91976 476.39952 
@@ -987,61 +1028,9 @@ L 879.59952 476.39952
 " style="fill: none; stroke: #2d373c; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_4">
-    <!-- dritte Ableitung   $f^{\prime\prime\prime}(x) = \dfrac{d^3 f}{dx^3}$ -->
-    <g style="fill: #1f6f8b" transform="translate(517.21964 282.69) scale(0.22 -0.22)">
+    <!-- dritte Ableitung   $\dfrac{d^3 f}{dx^3}$  oder  $f^{\prime\prime\prime}(x)$ -->
+    <g style="fill: #1f6f8b" transform="translate(493.89964 282.69) scale(0.22 -0.22)">
      <defs>
-      <path id="Inter-Regular-255" d="M 1803 -75 
-Q 1369 -75 1034 147 
-Q 700 369 512 775 
-Q 325 1181 325 1738 
-Q 325 2291 514 2695 
-Q 703 3100 1037 3319 
-Q 1372 3538 1806 3538 
-Q 2147 3538 2347 3425 
-Q 2547 3313 2655 3170 
-Q 2763 3028 2819 2934 
-L 2863 2934 
-L 2863 4656 
-L 3425 4656 
-L 3425 0 
-L 2881 0 
-L 2881 541 
-L 2819 541 
-Q 2763 444 2652 298 
-Q 2541 153 2339 39 
-Q 2138 -75 1803 -75 
-z
-M 1888 428 
-Q 2363 428 2616 793 
-Q 2869 1159 2869 1744 
-Q 2869 2322 2620 2678 
-Q 2372 3034 1888 3034 
-Q 1556 3034 1336 2862 
-Q 1116 2691 1006 2398 
-Q 897 2106 897 1744 
-Q 897 1378 1008 1079 
-Q 1119 781 1341 604 
-Q 1563 428 1888 428 
-z
-" transform="scale(0.015625)"/>
-      <path id="Inter-Regular-354" d="M 494 0 
-L 494 3494 
-L 1038 3494 
-L 1038 2956 
-L 1075 2956 
-Q 1172 3222 1420 3383 
-Q 1669 3544 1981 3544 
-Q 2044 3544 2130 3541 
-Q 2216 3538 2266 3534 
-L 2266 2969 
-Q 2241 2975 2141 2987 
-Q 2041 3000 1928 3000 
-Q 1550 3000 1303 2770 
-Q 1056 2541 1056 2188 
-L 1056 0 
-L 494 0 
-z
-" transform="scale(0.015625)"/>
       <path id="Cmr10-6e" d="M 609 494 
 Q 759 275 1012 169 
 Q 1266 63 1556 63 
@@ -1120,25 +1109,32 @@ z
      <use xlink:href="#Inter-Regular-6f1" transform="translate(724.169922 0.433408)"/>
      <use xlink:href="#Inter-Regular-6f1" transform="translate(752.294922 0.433408)"/>
      <use xlink:href="#Inter-Regular-6f1" transform="translate(780.419922 0.433408)"/>
-     <use xlink:href="#Cmmi10-57" transform="translate(808.544922 0.433408)"/>
-     <use xlink:href="#Cmsy10-49" transform="translate(874.210963 41.722643) scale(0.7)"/>
-     <use xlink:href="#Cmsy10-49" transform="translate(893.454127 41.722643) scale(0.7)"/>
-     <use xlink:href="#Cmsy10-49" transform="translate(912.697291 41.722643) scale(0.7)"/>
-     <use xlink:href="#Cmr10-77" transform="translate(937.660871 0.433408)"/>
-     <use xlink:href="#Cmmi10-3f" transform="translate(976.47923 0.433408)"/>
-     <use xlink:href="#Cmr10-44" transform="translate(1033.559308 0.433408)"/>
-     <use xlink:href="#Cmr10-29" transform="translate(1092.377725 0.433408)"/>
-     <use xlink:href="#Cmmi10-51" transform="translate(1197.313329 68.084203)"/>
-     <use xlink:href="#Cmr10-6e" transform="translate(1265.86812 109.373437) scale(0.7)"/>
-     <use xlink:href="#Cmmi10-57" transform="translate(1306.588536 68.084203)"/>
-     <use xlink:href="#Cmmi10-51" transform="translate(1196.313329 -84.357388)"/>
-     <use xlink:href="#Cmmi10-3f" transform="translate(1248.315282 -84.357388)"/>
-     <use xlink:href="#Cmr10-6e" transform="translate(1316.655542 -43.068154) scale(0.7)"/>
-     <path d="M 1196.313329 22.308408 
-L 1196.313329 28.558408 
-L 1357.375958 28.558408 
-L 1357.375958 22.308408 
-L 1196.313329 22.308408 
+     <use xlink:href="#Cmmi10-51" transform="translate(815.794922 68.084203)"/>
+     <use xlink:href="#Cmr10-6e" transform="translate(884.349713 109.373437) scale(0.7)"/>
+     <use xlink:href="#Cmmi10-57" transform="translate(925.070129 68.084203)"/>
+     <use xlink:href="#Cmmi10-51" transform="translate(814.794922 -84.357388)"/>
+     <use xlink:href="#Cmmi10-3f" transform="translate(866.796875 -84.357388)"/>
+     <use xlink:href="#Cmr10-6e" transform="translate(935.137135 -43.068154) scale(0.7)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(982.10755 0.433408)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1010.23255 0.433408)"/>
+     <use xlink:href="#Inter-Regular-316" transform="translate(1038.35755 0.433408)"/>
+     <use xlink:href="#Inter-Regular-255" transform="translate(1098.318488 0.433408)"/>
+     <use xlink:href="#Inter-Regular-266" transform="translate(1159.548957 0.433408)"/>
+     <use xlink:href="#Inter-Regular-354" transform="translate(1217.849738 0.433408)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1255.496222 0.433408)"/>
+     <use xlink:href="#Inter-Regular-6f1" transform="translate(1283.621222 0.433408)"/>
+     <use xlink:href="#Cmmi10-57" transform="translate(1311.746222 0.433408)"/>
+     <use xlink:href="#Cmsy10-49" transform="translate(1377.412264 41.722643) scale(0.7)"/>
+     <use xlink:href="#Cmsy10-49" transform="translate(1396.655428 41.722643) scale(0.7)"/>
+     <use xlink:href="#Cmsy10-49" transform="translate(1415.898592 41.722643) scale(0.7)"/>
+     <use xlink:href="#Cmr10-77" transform="translate(1440.862171 0.433408)"/>
+     <use xlink:href="#Cmmi10-3f" transform="translate(1479.680531 0.433408)"/>
+     <use xlink:href="#Cmr10-44" transform="translate(1536.760609 0.433408)"/>
+     <path d="M 814.794922 22.308408 
+L 814.794922 28.558408 
+L 975.85755 28.558408 
+L 975.85755 22.308408 
+L 814.794922 22.308408 
 z
 "/>
     </g>
@@ -1146,16 +1142,16 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p6b768ae463">
+  <clipPath id="p699af549e4">
    <rect x="21.6" y="67.58" width="424.67976" height="174.78952"/>
   </clipPath>
-  <clipPath id="p39c23e0bb9">
+  <clipPath id="pd51582d2f6">
    <rect x="454.91976" y="67.58" width="424.67976" height="174.78952"/>
   </clipPath>
-  <clipPath id="p46ed90efe7">
+  <clipPath id="p768fc92414">
    <rect x="21.6" y="301.61" width="424.67976" height="174.78952"/>
   </clipPath>
-  <clipPath id="p0f0372edc1">
+  <clipPath id="p295f80983e">
    <rect x="454.91976" y="301.61" width="424.67976" height="174.78952"/>
   </clipPath>
  </defs>

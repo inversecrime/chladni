@@ -28,6 +28,10 @@
 #show: metropolis-theme.with(
   config-page(foreground: anim-foreground),
   aspect-ratio: "16-9",
+  // Logos der Universität und der Phil.-Nat. Fakultät (offizielle SVGs von unibas.ch / philnat.unibas.ch), weiss im dunklen Kopf jeder Folie
+  header-right: self => box(height: 1em, stack(dir: ltr, spacing: 0.7em,
+    image("images/logo_philnat_white.svg", height: 1.15em),
+    image("images/logo_unibas_white.svg", height: 1.15em))),
   // Fusszeile: die Bildquellen der Folie (siehe credit), sonst das Departement
   footer: self => context {
     let sources = query(<credit>).filter(m => m.location().page() == here().page())
@@ -39,6 +43,8 @@
     author: [Martin Ramm, Mauro Morini],
     date: none,
     institution: [Departement Mathematik und Informatik, Universität Basel],
+    // auf der Titelfolie (weisser Hintergrund) dunkel
+    logo: stack(dir: ltr, spacing: 0.5em, image("images/logo_philnat.svg", height: 1.6em), image("images/logo_unibas.svg", height: 1.6em)),
   ),
   // Fett nicht einfärben: Rot und Blau sind für den Farbcode (Zeit/Ort) reserviert
   config-methods(alert: (self: none, it) => it),
@@ -213,7 +219,7 @@
   #align(center)[
     Bei unendlich kleinem $Delta x$ schreibt man stattdessen $d$:
     #v(0.1em)
-    #text(size: 24pt)[$display(ort((d f) / (d x))) = ort(f'(x))$]
+    #text(size: 24pt)[$display(ort((d f) / (d x)))$ #h(0.5em) oder #h(0.5em) $ort(f'(x))$]
     #animation("ableitung.html")[Animation: Sekante wird Tangente]
   ]
 ]
@@ -377,31 +383,29 @@
 
 == 7 · Zusammenfassung
 
-#slide(composer: (1fr, 1fr))[
-  #set text(size: 18pt)
-  #table(
-    columns: (auto, auto),
+#{
+  set text(size: 14pt)
+  set text(top-edge: "bounds", bottom-edge: "bounds")
+  table(
+    columns: (1fr, 1.6fr),
     stroke: none,
-    inset: 0.5em,
+    inset: (x: 0.6em, y: 0.2em),
     align: horizon,
     fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
-    [*Zeichen*], [*Bedeutung*],
-    ort[$(d f) / (d x) = f'(x)$], ort[Steigung der Tangente],
-    ort[$(d^2 f) / (d x^2) = f''(x)$], ort[Krümmung],
-    zeit[$h''(t)$], zeit[Beschleunigung],
+    [*Formel*], [*Bedeutung*],
+    [$T(zeit(t))$], [Funktion: Temperatur zur Zeit $zeit(t)$],
+    [$h(ort(x), ort(y))$], [Funktion von zwei Variablen: Höhe am Ort $(ort(x), ort(y))$],
+    [$display(ort((d f) / (d x)))$ #h(0.3em) oder #h(0.3em) $ort(f'(x))$], [Ableitung, #ort[Steigung der Tangente]],
+    [$display(ort((d^2 f) / (d x^2)))$ #h(0.3em) oder #h(0.3em) $ort(f''(x))$], [zweite Ableitung],
+    [$d$], [Ableitung, wenn es nur eine Richtung gibt],
     [$partial$], [Ableitung in eine von mehreren Richtungen],
-    [Differentialgleichung], [gesucht ist eine Funktion],
+    [$display(zeit((partial^2 u) / (partial t^2)))$], zeit[Beschleunigung],
+    [$display(ort((partial^2 u) / (partial x^2)))$], ort[Krümmung],
+    [$x^2 - 1 = 0$], [\"Normale\" Gleichung: gesucht ist eine *Zahl*],
+    [$zeit(h''(t)) = -g$], [Differentialgleichung: gesucht ist eine *Funktion*],
+    [$display(zeit((partial^2 u) / (partial t^2)) = c^2 ort((partial^2 u) / (partial x^2)))$], [Wellengleichung: Lösung meistens nur mit dem *Computer*],
   )
-][
-  #set align(horizon)
-  #box(fill: mint.lighten(50%), inset: 0.6em, radius: 8pt)[
-    #set text(size: 24pt)
-    $ zeit((partial^2 u) / (partial t^2)) = c^2 ort((partial^2 u) / (partial x^2)) $
-  ]
-
-  #v(0.6em)
-  Meistens gibt es *keine Formel* für die Lösung \ → der *Computer* rechnet
-]
+}
 
 #speaker-note[Zurück zur Ziel-Folie: Jetzt können wir die Gleichung lesen. Und die Brücke zum zweiten Teil: Für die Saite kann man die Lösung von Hand finden, für eine Platte mit Schraube, eine Geige oder ein Erdbeben nicht.]
 

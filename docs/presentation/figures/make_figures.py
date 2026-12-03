@@ -299,9 +299,9 @@ def higher_derivatives():
     funcs = [lambda x: (x**3 - 3 * x) / 3, lambda x: x**2 - 1, lambda x: 2 * x, lambda x: 2 + 0 * x]
     titles = [
         r"Funktion   $f(x)$",
-        r"Ableitung   $f^{\prime}(x) = \dfrac{df}{dx}$",
-        r"zweite Ableitung   $f^{\prime\prime}(x) = \dfrac{d^2 f}{dx^2}$",
-        r"dritte Ableitung   $f^{\prime\prime\prime}(x) = \dfrac{d^3 f}{dx^3}$",
+        r"Ableitung   $\dfrac{df}{dx}$  oder  $f^{\prime}(x)$",
+        r"zweite Ableitung   $\dfrac{d^2 f}{dx^2}$  oder  $f^{\prime\prime}(x)$",
+        r"dritte Ableitung   $\dfrac{d^3 f}{dx^3}$  oder  $f^{\prime\prime\prime}(x)$",
     ]
     fig, axes = plt.subplots(2, 2, figsize=(12, 6.4), layout="constrained")
     for k, ax in enumerate(axes.flat):
