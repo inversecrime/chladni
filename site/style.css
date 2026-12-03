@@ -1,0 +1,146 @@
+/* Farben der Universität Basel, wie in presentation/slides.typ */
+:root {
+  --dark: #2D373C;
+  --mint: #A5D7D2;
+  --red: #D20537;
+  --blue: #1F6F8B;
+  --light: #f4f7f7;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--light);
+  color: var(--dark);
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  background: var(--dark);
+  color: #fff;
+  padding: 1rem 1.5rem;
+}
+header a { color: #fff; text-decoration: none; font-weight: 600; }
+header nav { display: flex; gap: 1.5rem; flex-wrap: wrap; max-width: 60rem; margin: 0 auto; }
+header nav a:first-child { margin-right: auto; }
+header nav a[aria-current="page"] { border-bottom: 2px solid var(--red); }
+
+main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 0.3rem; }
+h2 { margin-top: 0; }
+.subtitle { font-size: 1.2rem; color: var(--blue); margin: 0 0 1.5rem; }
+
+a { color: var(--blue); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.2rem;
+  margin-top: 2rem;
+}
+.card {
+  background: #fff;
+  border-left: 5px solid var(--mint);
+  border-radius: 6px;
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+}
+.card p { flex-grow: 1; }
+
+.button {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--red);
+  color: #fff;
+  text-decoration: none;
+  padding: 0.45rem 1rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.button:hover { filter: brightness(1.1); }
+.button.disabled { background: #9AA5AA; pointer-events: none; }
+
+kbd {
+  background: #fff;
+  border: 1px solid #c5cdd0;
+  border-radius: 3px;
+  padding: 0 0.3em;
+  font-size: 0.9em;
+}
+
+footer {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #6b777c;
+  padding: 1.5rem;
+}
+
+/* Startseite */
+header { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+
+.hero { background: var(--dark); color: #fff; }
+.hero-inner {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+.hero h1 { font-size: 2.6rem; }
+.hero .subtitle { color: var(--mint); }
+.hero-buttons { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.button.outline { background: transparent; border: 2px solid var(--mint); color: var(--mint); padding: calc(0.45rem - 2px) calc(1rem - 2px); }
+
+.experiment {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background: #fff;
+  border: 2px solid var(--red);
+  border-left-width: 8px;
+  border-radius: 6px;
+  padding: 1.2rem 1.5rem;
+}
+.experiment h2 { margin-bottom: 0.3rem; }
+.experiment p { margin: 0; }
+.experiment .button { flex-shrink: 0; align-self: center; font-size: 1.05rem; padding: 0.7rem 1.3rem; }
+
+.plate { margin: 0; }
+.plate canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: radial-gradient(circle at 35% 30%, #4a575d, #232b2f);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.plate figcaption { font-size: 0.85rem; color: #b8c2c6; margin-top: 0.6rem; }
+
+.chladni {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2rem;
+  align-items: start;
+  margin-top: 3.5rem;
+}
+.chladni img { border-radius: 6px; filter: sepia(0.3); }
+
+.then-now { margin-top: 3rem; }
+.then-now-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; align-items: end; }
+.then-now figure { margin: 0; }
+.then-now img { width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.then-now figcaption { font-size: 0.9rem; color: #6b777c; margin-top: 0.4rem; }
+
+@media (max-width: 45rem) {
+  .hero-inner, .chladni, .then-now-grid { grid-template-columns: 1fr; }
+  .experiment { flex-direction: column; align-items: flex-start; }
+  .experiment .button { align-self: flex-start; }
+  .hero h1 { font-size: 2rem; }
+  .plate { max-width: 22rem; }
+}

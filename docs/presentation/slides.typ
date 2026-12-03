@@ -15,7 +15,7 @@
 #let blue = rgb("#1F6F8B")
 
 // Animationen: Knöpfe immer an derselben Stelle (unten rechts über der Fusszeile), siehe animation()
-#let anim-base = "https://inversecrime.github.io/chladni/presentation/animations/"
+#let anim-base = "https://inversecrime.github.io/chladni/simulationen/"
 #let anim-button(file, label) = link(anim-base + file, box(fill: rgb("#2D373C"), inset: (x: 0.6em, y: 0.35em), radius: 4pt, text(fill: white, size: 13pt)[▶ Animation]))
 #let anim-foreground = context {
   let anims = query(<anim>).filter(m => m.location().page() == here().page())
@@ -78,12 +78,12 @@
 }
 #let boxed(body, fill: mint.lighten(60%)) = box(fill: fill, inset: 0.7em, radius: 6pt, body)
 // Die Animationen laufen im Browser auf der Website (im Unterricht dort öffnen, nicht im PDF):
-// https://inversecrime.github.io/chladni/presentation/ . animation() merkt sich nur die Datei; der Knopf
+// https://inversecrime.github.io/chladni/simulationen.html . animation() merkt sich nur die Datei; der Knopf
 // erscheint unten rechts auf der Folie (anim-foreground oben).
 #let animation(file, label) = [#metadata((file: file, label: label)) <anim>]
 // Website mit Simulationen und Folien. Die kurze Adresse (z.B. von tinyurl.com) zeigt auf `website`;
 // solange es keine gibt, wird `website` selbst angezeigt.
-#let website = "https://mauromorini.github.io/chladni-plate-simulation/"
+#let website = "https://inversecrime.github.io/chladni/"
 #let short-url = "tinyurl.com/chladni26"
 #let step(body) = box(fill: mint.lighten(50%), stroke: dark + 1pt, inset: 0.6em, radius: 6pt, width: 100%, align(center, body))
 
