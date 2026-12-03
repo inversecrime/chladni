@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Übersicht aller Animationen für den Vortrag "Wellen machen Unsichtbares sichtbar". Reihenfolge wie im Vortrag. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellen machen Unsichtbares sichtbar – Animationen</title>
+<style>
+  html, body { margin: 0; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  header { background: #2D373C; color: #fff; padding: 1.2em 1.5em; border-bottom: 6px solid #A5D7D2; }
+  header h1 { margin: 0; font-size: clamp(24px, 3.5vw, 40px); }
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2em; }
+  a.card { display: block; text-decoration: none; color: inherit; border: 2px solid #A5D7D2; border-radius: 10px; padding: 1.1em 1.2em; background: #fff; transition: background 0.15s, transform 0.15s; }
+  a.card:hover, a.card:focus { background: #A5D7D2; transform: translateY(-2px); outline: none; }
+  a.card .nr { font-size: 16px; color: #1F6F8B; font-weight: bold; }
+  a.card h2 { margin: 0.2em 0 0.3em; font-size: 24px; }
+  a.card p { margin: 0; font-size: 18px; }
+  h3 { margin: 2em 0 0.6em; font-size: 22px; }
+  .docs a { display: inline-block; margin-right: 0.8em; padding: 0.5em 1.1em; border-radius: 6px; background: #D20537; color: #fff; text-decoration: none; font-size: 18px; }
+</style>
+</head>
+<body>
+<header><h1>Wellen machen Unsichtbares sichtbar – Animationen</h1></header>
+<main>
+<div class="grid">
+  <a class="card" href="animations/welle.html"><div class="nr">1</div><h2>Eine Welle wandert</h2><p>Die Form wandert, die Teilchen bewegen sich nur auf und ab.</p></a>
+  <a class="card" href="animations/zoom.html"><div class="nr">2</div><h2>Hineinzoomen: Ableitung</h2><p>Glatte Kurven werden beim Zoomen gerade, die Steigung ist die Ableitung.</p></a>
+  <a class="card" href="animations/ball.html"><div class="nr">3</div><h2>Fliegender Ball: Geschwindigkeit und Beschleunigung</h2><p>Ort, Geschwindigkeit und Beschleunigung eines geworfenen Balls.</p></a>
+  <a class="card" href="animations/raumzeit.html"><div class="nr">4</div><h2>Raum-Zeit-Bild: partielle Ableitungen</h2><p>Eine Saite im Raum-Zeit-Bild: Ableitung nach Ort und nach Zeit.</p></a>
+  <a class="card" href="animations/perlen.html"><div class="nr">5</div><h2>Perlenkette: so rechnet der Computer</h2><p>Jede Perle wird zum Mittelwert ihrer Nachbarn beschleunigt. Zupfen erlaubt!</p></a>
+  <a class="card" href="animations/stehende_welle.html"><div class="nr">6</div><h2>Stehende Wellen</h2><p>Nur ganze Zahlen von Bäuchen passen auf die eingespannte Saite.</p></a>
+  <a class="card" href="animations/raumzeit.html?modus=eigen"><div class="nr">7</div><h2>Stehende Welle im Raum-Zeit-Bild</h2><p>Die stehende Welle als Muster in Raum und Zeit.</p></a>
+  <a class="card" href="../index.html"><div class="nr">8</div><h2>Chladni-Simulation (Spiel)</h2><p>Klangfiguren selbst erzeugen und das Muster erraten.</p></a>
+</div>
+<h3>Unterlagen</h3>
+<div class="docs"><a href="slides.pdf">Folien (PDF)</a><a href="arbeitsblatt.pdf">Arbeitsblatt (PDF)</a></div>
+</main>
+</body>
+</html>

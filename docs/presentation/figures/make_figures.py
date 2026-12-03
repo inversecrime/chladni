@@ -73,24 +73,76 @@ def bare_axes(ax):
 # ---------------------------------------------------------------------------------------------
 
 
-def pulse_travelling():
-    """A pulse moving to the right: the shape travels, every point only moves up and down."""
-    x = np.linspace(0, 10, 500)
-    shape = lambda x: np.exp(-((x) / 0.5) ** 2)
-    fig, axes = plt.subplots(4, 1, figsize=(5.5, 3.4), sharex=True, layout="constrained")
-    for k, ax in enumerate(axes):
-        center = 1.5 + 2.2 * k
-        ax.plot(x, shape(x - center), color=BLUE, lw=2.5)
-        ax.axhline(0, color=GRAY, lw=0.8)
-        ax.plot([5.0], [shape(5.0 - center)], "o", color=RED, ms=7, zorder=5)  # one marked point
-        ax.text(-0.2, 0.4, f"$t = {k}$", ha="right", va="center", fontsize=17)
-        ax.set_ylim(-0.15, 1.2)
-        ax.set_yticks([])
-        ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(False)
-    axes[0].annotate("", xy=(3.2, 0.6), xytext=(2.3, 0.6), arrowprops=dict(arrowstyle="-|>", color=DARK, lw=1.5))
-    axes[-1].set_xticks([])
-    save(fig, "pulse_travelling.svg")
+def echolocation():
+    """Bat (photo) sends out sound waves; the echo comes back from an insect."""
+    from matplotlib.patches import Arc, Ellipse
+
+    photo = plt.imread(HERE.parent / "images" / "bat.jpg")
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    fig.patch.set_facecolor("black")
+    ax.set_facecolor("black")
+    ax.imshow(photo[120:560, 0:560], extent=(0, 4.2, 0, 3.3), zorder=1)
+    mouth = np.array([2.2, 1.55])  # head of the bat in the photo
+    moth = np.array([8.6, 2.1])
+    direction = np.degrees(np.arctan2(*(moth - mouth)[::-1]))
+    for r in np.arange(0.9, 5.6, 0.8):  # emitted waves
+        ax.add_patch(Arc(mouth, 2 * r, 2 * r, theta1=direction - 22, theta2=direction + 22, color=MINT, lw=2.5, zorder=2))
+    for r in np.arange(0.5, 2.6, 0.7):  # echo
+        ax.add_patch(Arc(moth, 2 * r, 2 * r, theta1=direction + 180 - 25, theta2=direction + 180 + 25,
+                         color="#F2C14E", lw=2.5, zorder=2))
+    # a simple moth: body and four wings
+    for dx, dy, w, h, a in [(-0.12, 0.13, 0.42, 0.26, 35), (-0.12, -0.13, 0.42, 0.26, -35),
+                            (0.08, 0.12, 0.3, 0.2, 60), (0.08, -0.12, 0.3, 0.2, -60)]:
+        ax.add_patch(Ellipse(moth + [dx, dy], w, h, angle=a, color="#C9B79C", zorder=3))
+    ax.add_patch(Ellipse(moth, 0.45, 0.11, color="#7A6A55", zorder=4))
+    ax.text(5.2, 3.15, "ausgesendete Schallwellen", color=MINT, fontsize=13, ha="center")
+    ax.text(7.3, 0.55, "Echo", color="#F2C14E", fontsize=13, ha="center")
+    ax.set_xlim(0, 9.4)
+    ax.set_ylim(0, 3.3)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.savefig(HERE / "echolocation.png", dpi=250, bbox_inches="tight", facecolor="black")
+    plt.close(fig)
+    print("saved figures/echolocation.png")
+
+
+def seismic():
+    """Marine seismics: a ship sends sound into the ground, the layers reflect it back to the hydrophones."""
+    from matplotlib.patches import Polygon
+
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    width, sea_level, seabed = 10.0, 5.0, 3.6
+    ax.add_patch(plt.Rectangle((0, seabed), width, sea_level - seabed, color="#BFE3E8", zorder=0))
+    ax.add_patch(plt.Rectangle((0, sea_level), width, 1.0, color="white", zorder=0))
+    layers = [(seabed, 2.7, "#E8D3A2"), (2.7, 1.7, "#C9A26B"), (1.7, 0.9, "#A07850"), (0.9, 0.0, "#7A5A3E")]
+    x = np.linspace(0, width, 200)
+    bends = []
+    for k, (top, bottom, color) in enumerate(layers):
+        upper = top + (0.15 * np.sin(0.6 * x + k) if k else 0 * x)
+        lower = bottom + (0.15 * np.sin(0.6 * x + k + 1) if bottom > 0 else 0 * x)
+        ax.fill_between(x, lower, upper, color=color, zorder=1, lw=0)
+        bends.append(lower)
+    # ship
+    ax.add_patch(Polygon([[1.0, 5.0], [3.0, 5.0], [3.3, 5.45], [0.8, 5.45]], color=DARK, zorder=3))
+    ax.add_patch(plt.Rectangle((1.4, 5.45), 0.9, 0.35, color=DARK, zorder=3))
+    # streamer with hydrophones behind the ship
+    hydrophones = np.linspace(4.0, 9.5, 7)
+    ax.plot([2.0, 4.0, 9.5], [4.95, 4.8, 4.8], color=GRAY, lw=1.5, zorder=3)
+    ax.plot(hydrophones, np.full_like(hydrophones, 4.8), "o", color=DARK, ms=5, zorder=4)
+    # rays: source -> reflection on the second interface -> hydrophone
+    source = np.array([2.2, 4.85])
+    for h in hydrophones[1::2]:
+        xr = (source[0] + h) / 2
+        yr = np.interp(xr, x, bends[1])
+        ax.plot([source[0], xr, h], [source[1], yr, 4.8], color="#F2A93B", lw=1.8, zorder=2)
+    ax.text(5.0, 5.35, "Schiff mit Schallquelle und Mikrofonen", fontsize=12, ha="left")
+    ax.text(0.2, 3.05, "Gesteinsschichten werfen den Schall zurück", fontsize=12, color=DARK)
+    ax.set_xlim(0, width)
+    ax.set_ylim(0, 6.0)
+    ax.axis("off")
+    fig.savefig(HERE / "seismic.png", dpi=250, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    print("saved figures/seismic.png")
 
 
 def function_graph():
@@ -134,39 +186,6 @@ def line_slope():
     ax.set_xticks([])
     ax.set_yticks([])
     save(fig, "line_slope.svg")
-
-
-def zoom():
-    """Zooming in on a curve: it looks more and more like a straight line. Its slope is u'(x0).
-
-    Three separate files, so that the slide can show them one after the other."""
-    u = lambda x: 1.5 + np.sin(x) + 0.15 * x
-    du = lambda x: np.cos(x) + 0.15
-    x0 = 1.0
-    widths = [3.0, 0.6, 0.06]  # half widths of the three windows
-    titles = ["die ganze Kurve", "näher ran ...", "noch näher: fast eine Gerade!"]
-    for k, (width, title) in enumerate(zip(widths, titles), start=1):
-        x = np.linspace(x0 - width, x0 + width, 400)
-        fig, ax = plt.subplots(figsize=(3.8, 3.4))
-        ax.plot(x, u(x), color=BLUE, lw=3)
-        ax.plot([x0], [u(x0)], "o", color=DARK, ms=8, zorder=5)
-        height = (u(x).max() - u(x).min()) if k == 1 else 2 * width * 1.1
-        center = u(x0) if k > 1 else (u(x).max() + u(x).min()) / 2
-        ax.set_ylim(center - 0.65 * height, center + 0.65 * height)
-        if k == 1:
-            ax.set_ylim(u(x).min() - 0.2, u(x0) + 1.0)  # room for the whole box of the next panel
-        ax.set_xlim(x0 - width, x0 + width)
-        if k < len(widths):
-            # the window of the next panel
-            w = widths[k]
-            ax.add_patch(plt.Rectangle((x0 - w, u(x0) - 1.43 * w), 2 * w, 2.86 * w, fill=False, ec=DARK, lw=1.5))
-        else:
-            ax.plot(x, u(x0) + du(x0) * (x - x0), color=DARK, lw=1.5, ls="--")
-            ax.text(0.04, 0.92, f"Steigung hier: {du(x0):.2f}", transform=ax.transAxes, color=BLUE, fontsize=13)
-        ax.set_title(title, fontsize=14)
-        ax.set_xticks([])
-        ax.set_yticks([])
-        save(fig, f"zoom_{k}.svg")
 
 
 def derivative_slope():
@@ -638,10 +657,10 @@ def plate_3d_and_sand(target=529.0):
 
 
 if __name__ == "__main__":
-    pulse_travelling()
+    echolocation()
+    seismic()
     function_graph()
     line_slope()
-    zoom()
     derivative_slope()
     derivative_motion()
     curvature()

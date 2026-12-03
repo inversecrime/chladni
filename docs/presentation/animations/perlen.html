@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Perlenkette": die diskretisierte Wellengleichung, live gerechnet. N Perlen an einer Saite, beidseitig eingespannt.
+     Jede Perle wird zum Mittelwert ihrer beiden Nachbarn hin beschleunigt: u_i'' = k (( u_(i-1) + u_(i+1) ) / 2 - u_i).
+     Mit der Maus (oder dem Finger) kann man an der Saite ziehen und loslassen.
+     Tasten: Leertaste = Pause/Weiter, A = Beschleunigungspfeile ein/aus, 1/2/3 = Zupfen/Puls/Stehende Welle. -->
+<title>Perlenkette</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  select { font: inherit; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../index.html">← Übersicht</a>
+  <button id="b1">Zupfen</button>
+  <button id="b2">Puls</button>
+  <button id="b3">Stehende Welle</button>
+  <label>Perlen <span id="nVal">30</span> <input id="nIn" type="range" min="10" max="80" step="1" value="30"></label>
+  <label>Dämpfung <input id="damp" type="range" min="0" max="0.5" step="0.01" value="0"></label>
+  <label><input id="acc" type="checkbox"> Beschleunigung zeigen</label>
+  <button id="play">Pause</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", BLUE = "#1F6F8B", GRAY = "#9AA5AA";
+const RED_LIGHT = "#E8708A";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+let N = 30, u = [], v = [], playing = true, last = null, drag = -1, dragY = 0;
+const nIn = document.getElementById("nIn"), damp = document.getElementById("damp"), accBox = document.getElementById("acc");
+
+// Wellengeschwindigkeit c: k = 2 c^2 / h^2 mit h = 1/(N+1); wir waehlen c = 2 (Grundton etwa c/2 = 1 Hz)
+function kappa() { const h = 1 / (N + 1); return 8 / (h * h); }
+function init(shape) {
+  u = new Array(N + 2).fill(0); v = new Array(N + 2).fill(0);
+  for (let i = 1; i <= N; i++) {
+    const s = i / (N + 1);
+    if (shape === "zupf") u[i] = s < 0.3 ? s / 0.3 : (1 - s) / 0.7;
+    else if (shape === "puls") u[i] = Math.exp(-Math.pow((s - 0.2) / 0.06, 2) / 2);
+    else if (shape === "stehend") u[i] = Math.sin(2 * Math.PI * s);
+  }
+  for (let i = 1; i <= N; i++) u[i] *= 0.5;
+}
+function acc(i) { return kappa() * ((u[i - 1] + u[i + 1]) / 2 - u[i]); }
+function step(dt) {
+  // Velocity-Verlet
+  const a0 = []; for (let i = 1; i <= N; i++) a0[i] = acc(i);
+  for (let i = 1; i <= N; i++) if (i !== drag) u[i] += v[i] * dt + 0.5 * a0[i] * dt * dt;
+  if (drag > 0) { u[drag] = dragY; v[drag] = 0; }
+  const d = parseFloat(damp.value);
+  for (let i = 1; i <= N; i++) if (i !== drag) v[i] = (v[i] + 0.5 * (a0[i] + acc(i)) * dt) * (1 - d * dt);
+}
+
+function layout() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  return { W, H, x0: 80, x1: W - 80, mid: H * 0.55, amp: Math.min(H * 0.3, 260) };
+}
+function draw() {
+  const { W, H, x0, x1, mid, amp } = layout();
+  ctx.clearRect(0, 0, W, H);
+  const px = i => x0 + (x1 - x0) * i / (N + 1), py = i => mid - amp * u[i];
+  ctx.strokeStyle = GRAY; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x1, mid); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = GRAY; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i <= N + 1; i++) i ? ctx.lineTo(px(i), py(i)) : ctx.moveTo(px(i), py(i));
+  ctx.stroke();
+  const r = Math.max(5, Math.min(11, (x1 - x0) / (N + 1) * 0.38));
+  if (accBox.checked) {
+    const scale = amp / (kappa() * 0.02);   // Pfeillaenge ~ Beschleunigung
+    for (let i = 1; i <= N; i++) {
+      const target = (u[i - 1] + u[i + 1]) / 2 - u[i];
+      const len = Math.max(-amp * 0.5, Math.min(amp * 0.5, -target * amp * 8));
+      arrow(px(i), py(i), px(i), py(i) + len, RED, 3);
+    }
+  }
+  ctx.fillStyle = BLUE;
+  for (let i = 1; i <= N; i++) { ctx.beginPath(); ctx.arc(px(i), py(i), r, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.fillStyle = DARK;
+  for (const i of [0, N + 1]) { ctx.beginPath(); ctx.arc(px(i), py(i), 11, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.textAlign = "center"; ctx.font = "24px Inter, sans-serif";
+  ctx.fillText("Jede Perle wird zum Mittelwert ihrer Nachbarn hin beschleunigt.", W / 2, 44);
+  ctx.font = "18px Inter, sans-serif"; ctx.fillStyle = GRAY;
+  ctx.fillText("Mit der Maus an der Saite ziehen und loslassen.", W / 2, H - 24);
+}
+function arrow(x0, y0, x1, y1, color, width) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 3) return;
+  const head = Math.min(14, len * 0.6), angle = Math.atan2(y1 - y0, x1 - x0);
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x0, y0);
+  ctx.lineTo(x1 - head * 0.8 * Math.cos(angle), y1 - head * 0.8 * Math.sin(angle)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(angle - 0.4), y1 - head * Math.sin(angle - 0.4));
+  ctx.lineTo(x1 - head * Math.cos(angle + 0.4), y1 - head * Math.sin(angle + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+
+function frame(now) {
+  if (last !== null && (playing || drag > 0)) {
+    const total = Math.min(0.05, (now - last) / 1000) * 0.5;   // Zeitlupe: halbe Echtzeit
+    const dtMax = 0.5 / Math.sqrt(kappa());                    // stabil: dt < 2/omega_max = 1/sqrt(K)
+    const n = Math.max(1, Math.ceil(total / dtMax));
+    for (let s = 0; s < n; s++) step(total / n);
+  }
+  last = now;
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// Maus / Touch
+function pointerPos(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+canvas.addEventListener("pointerdown", e => {
+  const { x0, x1, mid, amp } = layout(), [x, y] = pointerPos(e);
+  drag = Math.max(1, Math.min(N, Math.round((x - x0) / (x1 - x0) * (N + 1))));
+  dragY = Math.max(-1, Math.min(1, (mid - y) / amp));
+  canvas.setPointerCapture(e.pointerId); e.preventDefault();
+});
+canvas.addEventListener("pointermove", e => {
+  if (drag < 0) return;
+  const { mid, amp } = layout(), [, y] = pointerPos(e);
+  dragY = Math.max(-1, Math.min(1, (mid - y) / amp));
+});
+function release() { drag = -1; }
+canvas.addEventListener("pointerup", release);
+canvas.addEventListener("pointercancel", release);
+canvas.style.touchAction = "none";
+
+function togglePlay() { playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Weiter"; }
+document.getElementById("play").onclick = togglePlay;
+document.getElementById("b1").onclick = () => init("zupf");
+document.getElementById("b2").onclick = () => init("puls");
+document.getElementById("b3").onclick = () => init("stehend");
+nIn.oninput = () => { N = parseInt(nIn.value); document.getElementById("nVal").textContent = N; init("zupf"); };
+window.addEventListener("keydown", e => {
+  if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "a" || e.key === "A") accBox.checked = !accBox.checked;
+  else if (e.key === "1") init("zupf");
+  else if (e.key === "2") init("puls");
+  else if (e.key === "3") init("stehend");
+});
+init("zupf");
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

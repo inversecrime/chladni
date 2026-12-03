@@ -41,6 +41,7 @@
 #show raw: set text(size: 12pt)
 #show math.equation: set text(font: "New Computer Modern Math")
 #set list(marker: text(dark)[▸])
+#set text(size: 20pt)
 
 // Farbcode für den ganzen Vortrag (auch in den Abbildungen und Animationen):
 // alles, was mit der ZEIT zu tun hat (Geschwindigkeit, Beschleunigung, ∂/∂t), ist rot,
@@ -57,8 +58,10 @@
   supplement: none, numbering: none, gap: 0.4em,
 )
 #let boxed(body, fill: mint.lighten(60%)) = box(fill: fill, inset: 0.7em, radius: 6pt, body)
-// Knopf, der eine Animation aus animations/ im Browser öffnet
-#let animation(path, label) = link(path, box(fill: dark, inset: (x: 0.6em, y: 0.35em), radius: 4pt, text(fill: white, size: 13pt)[▶ #label]))
+// Die Animationen laufen im Browser auf der Website (im Unterricht dort öffnen, nicht im PDF):
+// https://inversecrime.github.io/chladni/presentation/
+#let anim-base = "https://inversecrime.github.io/chladni/presentation/animations/"
+#let animation(file, label) = link(anim-base + file, box(fill: dark, inset: (x: 0.6em, y: 0.35em), radius: 4pt, text(fill: white, size: 13pt)[▶ #label]))
 // Website mit Simulationen und Folien. Die kurze Adresse (z.B. von tinyurl.com) zeigt auf `website`;
 // solange es keine gibt, wird `website` selbst angezeigt.
 #let website = "https://mauromorini.github.io/chladni-plate-simulation/"
@@ -69,11 +72,10 @@
 
 == Übersicht
 
-#slide(composer: (1.2fr, 1fr))[
-  #set text(size: 19pt)
-  + *Wellen* -- wo sie vorkommen und wie man sie mit Mathematik beschreibt
-  + *Computersimulation* -- wie ein Computer die Wellengleichung löst
-  + *Chladni-Figuren* -- warum Sand auf einer schwingenden Platte Muster bildet
+#slide(composer: (1fr, 1fr))[
+  + *Wellen*
+  + *Computersimulation*
+  + *Chladni-Figuren*
 
   #v(1em)
   Danach: *Ihr experimentiert selbst!*
@@ -85,238 +87,172 @@
 
 == Was ist eine Welle?
 
-#slide(composer: (1fr, 1fr))[
-  #photo("images/surfer.jpg", [Surfer in einer brechenden Welle], source: [Foto: Steve Hillebrand, U.S. Fish and Wildlife Service, gemeinfrei], height: 4.4cm)
-  #v(0.2em)
-  #image("figures/pulse_travelling.svg", height: 4.2cm)
+#slide(composer: (1.2fr, 1fr))[
+  #photo("images/surfer.jpg", [Teahupoʻo, Tahiti], source: [Foto: The Last Minute, CC BY 2.0], width: 100%)
 ][
-  #boxed[Eine *Welle* ist eine Störung, die sich ausbreitet. Sie transportiert Energie und Information -- aber kein Material.]
+  #boxed[Eine *Welle* ist eine Störung, die sich ausbreitet.]
 
   #v(0.5em)
-  Beispiel *La-Ola-Welle* im Stadion:
-  - Jede Person steht nur kurz auf und setzt sich wieder.
-  - Trotzdem läuft die Welle einmal ums ganze Stadion.
+  Die *Form* wandert -- \ das Material bleibt.
 
   #v(0.5em)
-  Genauso bei Wasser, Schall oder einer Gitarrensaite: Die Teilchen schwingen nur hin und her, die *Form* wandert weiter.
+  #animation("welle.html")[Animation: Welle]
 ]
+
+#speaker-note[La-Ola-Welle im Stadion: Jede Person steht nur kurz auf und setzt sich wieder, trotzdem läuft die Welle ums ganze Stadion. Genauso bei Wasser, Schall oder einer Gitarrensaite. In der Animation bewegt sich der rote Punkt nur auf und ab. Eine Welle transportiert Energie und Information, aber kein Material.]
 
 == Wellen sind überall
 
 #grid(
-  columns: (1fr, 1fr, 1fr),
+  columns: (1.15fr, 0.8fr, 1.15fr),
   gutter: 1em,
-  photo("images/bat.jpg", [Fledermäuse orten Beute mit Ultraschall-Echos], source: [Foto: Dietmar Nill, CC BY 2.5], height: 5cm),
-  photo("images/ultrasound.jpg", [Ultraschallbild in der Medizin], source: [Foto: Goleisureintl, CC BY 4.0], height: 5cm),
-  photo("images/seismic_vessel.jpg", [Seismik-Schiff: Schallwellen zeigen, was unter dem Meeresboden liegt], source: [Foto: flickr-Nutzer 28179929\@N08, CC BY-SA 2.0], height: 5cm),
+  photo("figures/echolocation.png", [Fledermäuse orten Beute mit Echos], source: [Foto der Fledermaus: Dietmar Nill, CC BY 2.5], height: 5.2cm),
+  photo("images/ultrasound.jpg", [Ultraschall in der Medizin], source: [Foto: Goleisureintl, CC BY 4.0], height: 5.2cm),
+  photo("figures/seismic.png", [Seismik: was liegt im Boden?], height: 5.2cm),
 )
 
-#v(0.5em)
-#align(center)[
-  *Schall* (Musik, Sprache) #h(0.6em) · #h(0.6em) *Licht*, Funk, WLAN, Röntgen #h(0.6em) · #h(0.6em) *Erdbeben* #h(0.6em) · #h(0.6em) *Wasserwellen* #h(0.6em) · #h(0.6em) *Saiten und Platten*
-]
+#v(0.3em)
+#align(center)[Schall · Licht · Erdbeben · Wasser · Saiten und Platten]
 
-#speaker-note[Gemeinsamer Trick: Eine Welle trifft auf ein Hindernis und wird reflektiert. Aus dem Echo kann man auf das Unsichtbare schliessen.]
+#speaker-note[Gemeinsamer Trick: Eine Welle trifft auf ein Hindernis und wird reflektiert. Aus dem Echo kann man auf das Unsichtbare schliessen. Auch Licht, Funk, WLAN und Röntgen sind Wellen.]
 
-== Unser Ziel: diese Gleichung lesen können
+== Unser Ziel
 
-#align(center)[
-  #v(0.5em)
+#align(center + horizon)[
   #box(fill: mint.lighten(50%), inset: 0.8em, radius: 8pt)[
-    #text(size: 28pt)[$ (partial^2 u) / (partial t^2) = c^2 (partial^2 u) / (partial x^2) $]
+    #text(size: 32pt)[$ (partial^2 u) / (partial t^2) = c^2 (partial^2 u) / (partial x^2) $]
   ]
   #v(0.8em)
-  Die *Wellengleichung* beschreibt Schall, Licht, Erdbeben, Saiten und Platten.
-
-  #v(0.5em)
-  #boxed[Ihr müsst sie nicht ausrechnen können -- nur *lesen*. \ In zehn Minuten könnt ihr das, versprochen!]
+  Die *Wellengleichung* -- in zehn Minuten könnt ihr sie *lesen*.
 ]
 
-#speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Die meisten kennen noch keine Ableitungen: das ist eingeplant, wir bauen alles aus «Steigung einer Geraden» auf.]
+#speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
 
 == Erinnerung: Funktionen
 
-#slide(composer: (1.3fr, 1fr))[
+#slide(composer: (1.4fr, 1fr))[
   #image("figures/function_graph.svg", width: 100%)
 ][
-  Wir machen ein *Foto* einer schwingenden Saite (z.B. Gitarre).
+  #set align(horizon)
+  Foto einer Saite \ = Graph einer Funktion $u(x)$
 
-  #v(0.3em)
-  Zu jedem #ort[Ort $x$] auf der Saite gehört eine Auslenkung $u(x)$: wie weit die Saite dort nach oben ausgelenkt ist.
-
-  #v(0.3em)
-  #boxed[Das Foto ist der *Graph der Funktion* $u(x)$.]
+  #v(0.5em)
+  #ort[$x$]: Ort \ $u(x)$: Auslenkung
 ]
+
+#speaker-note[Zu jedem Ort x auf der Saite gehört eine Auslenkung u(x): wie weit die Saite dort nach oben ausgelenkt ist. Das Foto ist der Graph dieser Funktion.]
 
 == Die Steigung einer Geraden
 
-#slide(composer: (1.2fr, 1fr))[
+#slide(composer: (1.3fr, 1fr))[
   #image("figures/line_slope.svg", width: 100%)
 ][
-  Das kennt ihr schon: Man nimmt *zwei Punkte* und rechnet
-
+  #set align(horizon)
   $ "Steigung" = "nach oben" / "nach rechts" $
-
-  #v(0.3em)
-  - positiv: die Gerade *steigt*
-  - negativ: sie *fällt*
-  - null: sie ist *flach*
-
-  #v(0.3em)
-  Bei einer Geraden ist die Steigung überall gleich.
 ]
 
-#speaker-note[Diese Folie ist der Anker für den ganzen Vortrag: Die Ableitung ist «Steigung durch Hineinzoomen», und der Computer rechnet später genau so: Steigung aus zwei nahen Punkten.]
+#speaker-note[Das kennen alle: zwei Punkte nehmen, «nach oben durch nach rechts». Positiv: steigt, negativ: fällt, null: flach. Diese Folie ist der Anker für den ganzen Vortrag: Die Ableitung ist die Steigung der Tangente, und der Computer rechnet später genau so, mit der Steigung aus zwei nahen Punkten.]
 
-== Und bei einer Kurve? Hineinzoomen!
+== Die Ableitung = Steigung der Tangente
 
-#grid(
-  columns: (1fr, 1fr, 1fr),
-  gutter: 0.5em,
-  image("figures/zoom_1.svg", width: 100%),
-  uncover("2-")[#image("figures/zoom_2.svg", width: 100%)],
-  uncover("3-")[#image("figures/zoom_3.svg", width: 100%)],
-)
-
-#uncover("4-")[
-  #align(center)[
-    #boxed[Ganz nah sieht jede glatte Kurve aus wie eine Gerade. Ihre Steigung dort heisst *Ableitung* #ort[$u'(x)$].]
-  ]
-]
-
-#speaker-note[Hier steckt der Grenzwert h → 0 drin, ohne dass wir ihn hinschreiben. Wer Ableitungen schon kennt: Das ist die Tangente.]
-
-== Die Ableitung: Wie schnell ändert sich etwas?
-
-#slide(composer: (1.2fr, 1fr))[
+#slide(composer: (1.4fr, 1fr))[
   #image("figures/derivative_slope.svg", width: 100%)
 ][
-  #ort[$u'(x)$] sagt an jeder Stelle:
+  #set align(horizon)
+  #ort[$u'(x)$] = Steigung der Tangente
 
-  #v(0.3em)
-  #boxed[Wie stark ändert sich $u$, wenn ich ein kleines Stück nach rechts gehe?]
-
-  #v(0.5em)
-  - #ort[$u' > 0$]: Kurve steigt
-  - #ort[$u' < 0$]: Kurve fällt
-  - #ort[$u' = 0$]: oben oder unten flach
+  #v(0.4em)
+  - #ort[$u' > 0$]: steigt
+  - #ort[$u' < 0$]: fällt
+  - #ort[$u' = 0$]: flach
 ]
 
-== Ableitung nach der Zeit: Geschwindigkeit
+#speaker-note[Die Tangente berührt die Kurve und hat dort dieselbe Richtung. Ihre Steigung heisst Ableitung: Wie stark ändert sich u, wenn ich ein kleines Stück nach rechts gehe? Das gilt für glatte Kurven. Bei einem Knick gibt es keine eindeutige Tangente. Falls jemand fragt: Die Animation «Hineinzoomen» auf der Website zeigt, dass glatte Kurven aus der Nähe wie eine Gerade aussehen, ein Knick oder eine Weierstrass-Funktion aber nicht.]
 
-Ein Ball wird senkrecht nach oben geworfen. Seine Höhe $h(t)$ ist eine Funktion der #zeit[Zeit $t$]:
+== Ableitung nach der Zeit
 
-#align(center, image("figures/derivative_motion.svg", height: 5.4cm))
+#align(center, image("figures/derivative_motion.svg", height: 6cm))
 
-#grid(
-  columns: (1fr, auto),
-  align: horizon,
-  [
-    - Wie schnell ändert sich die Höhe? #zeit[$h'(t)$ = *Geschwindigkeit*] (der Tacho)
-    - Wie schnell ändert sich die Geschwindigkeit? #zeit[$h''(t)$ = *Beschleunigung*]
-  ],
-  animation("animations/ball.html")[Animation: fliegender Ball],
-)
+#align(center)[
+  #zeit[$h'(t)$ = *Geschwindigkeit*] #h(2em) #zeit[$h''(t)$ = *Beschleunigung*]
+  #h(2em) #animation("ball.html")[Animation: Ball]
+]
 
-#speaker-note[Die zweite Ableitung ist einfach «die Ableitung der Ableitung». Bei der Zeit kennen alle das Wort: Beschleunigung.]
+#speaker-note[Ein Ball wird senkrecht nach oben geworfen, seine Höhe h(t) ist eine Funktion der Zeit. Wie schnell ändert sich die Höhe? Das ist die Geschwindigkeit (der Tacho). Wie schnell ändert sich die Geschwindigkeit? Das ist die Beschleunigung. Die zweite Ableitung ist einfach die Ableitung der Ableitung.]
 
-== Zweimal ableiten nach dem Ort: Krümmung
+== Ableitung nach dem Ort: Krümmung
 
-#slide(composer: (1.3fr, 1fr))[
+#slide(composer: (1.5fr, 1fr))[
   #image("figures/curvature.svg", width: 100%)
 ][
-  #ort[$u''$] sagt, wie sich die Steigung ändert, also wie die Kurve *gebogen* ist:
+  #set align(horizon)
+  #ort[$u''$] = Krümmung
 
-  #v(0.3em)
-  - #ort[$u'' < 0$]: biegt nach unten (*Hügel*)
-  - #ort[$u'' > 0$]: biegt nach oben (*Tal*)
-  - #ort[$u'' = 0$]: gerade
-
-  #v(0.3em)
-  Je stärker gebogen, desto grösser ist $|u''|$.
+  #v(0.4em)
+  - Hügel: #ort[$u'' < 0$]
+  - Tal: #ort[$u'' > 0$]
 ]
 
-#speaker-note[Gedankenexperiment: auf dem Fahrrad über einen Hügel fahren. Erst geht es bergauf (Steigung positiv), oben ist es flach, dann bergab: die Steigung nimmt ab, also u'' < 0.]
+#speaker-note[u'' sagt, wie sich die Steigung ändert, also wie die Kurve gebogen ist. Fahrrad über einen Hügel: erst bergauf (Steigung positiv), oben flach, dann bergab. Die Steigung nimmt ab, also ist u'' < 0. Je stärker gebogen, desto grösser |u''|.]
 
 == Zwei Variablen: Ort und Zeit
 
-Eine schwingende Saite hängt vom #ort[Ort $x$] *und* von der #zeit[Zeit $t$] ab:
+#align(center)[$u(#ort[$x$], #zeit[$t$])$ = Auslenkung am #ort[Ort $x$] zur #zeit[Zeit $t$]]
 
-#align(center)[
-  #boxed[$u(x, t)$ #h(0.5em) = Auslenkung der Saite am #ort[Ort $x$] zur #zeit[Zeit $t$]]
-]
+#align(center, image("figures/partial_derivatives.svg", height: 6.5cm))
 
-#align(center, image("figures/partial_derivatives.svg", height: 5.8cm))
-
-Links ein #ort[*Foto*] (Zeit fest, nur der Ort ändert sich), rechts #zeit[*ein Punkt im Lauf der Zeit*] (Ort fest).
+#speaker-note[Links ein Foto (die Zeit steht still, nur der Ort ändert sich), rechts ein einzelner Punkt im Lauf der Zeit (der Ort ist fest).]
 
 == Partielle Ableitungen
 
-#slide(composer: (0.9fr, 1.2fr))[
-  #set text(size: 15pt)
+#slide(composer: (1fr, 1.2fr))[
   #image("figures/space_time.svg", width: 100%)
-  #align(center, animation("animations/raumzeit.html")[Animation: Raum-Zeit-Bild])
+  #align(center, animation("raumzeit.html")[Animation: Raum-Zeit-Bild])
 ][
-  #set text(size: 15pt)
-  Auf jeder dieser Linien ist $u$ wieder eine ganz normale Funktion *einer* Variablen. Die können wir ableiten wie eben:
-
-  #v(0.3em)
+  #set align(horizon)
   #table(
-    columns: (auto, auto, auto),
+    columns: (auto, auto),
     stroke: none,
-    inset: 0.45em,
+    inset: 0.55em,
     align: horizon,
     fill: (_, row) => if row == 0 { mint } else { mint.lighten(70%) },
-    [], [#zeit[*Nach der Zeit*] ($x$ fest)], [#ort[*Nach dem Ort*] ($t$ fest)],
-    [1.], zeit[$(partial u) / (partial t)$ = Geschwindigkeit], ort[$(partial u) / (partial x)$ = Steigung],
-    [2.], zeit[$(partial^2 u) / (partial t^2)$ = *Beschleunigung*], ort[$(partial^2 u) / (partial x^2)$ = *Krümmung*],
+    [#zeit[*nach der Zeit*]], [#ort[*nach dem Ort*]],
+    zeit[$(partial u) / (partial t)$ Geschwindigkeit], ort[$(partial u) / (partial x)$ Steigung],
+    zeit[$(partial^2 u) / (partial t^2)$ *Beschleunigung*], ort[$(partial^2 u) / (partial x^2)$ *Krümmung*],
   )
 
-  #v(0.3em)
-  Das Zeichen $partial$ («d rund») heisst nur: *ableiten nach dieser Variablen, die andere bleibt fest.*
+  #v(0.5em)
+  $partial$: ableiten, die andere Variable bleibt fest
 ]
 
-#speaker-note[In der Animation kann man x_0 und t_0 verschieben: Die Tangente im Foto (blau) hat die Steigung ∂u/∂x, die Tangente in der Zeitkurve (rot) die Steigung ∂u/∂t, also die Geschwindigkeit des Punktes.]
+#speaker-note[Auf jeder Linie im Raum-Zeit-Bild ist u wieder eine ganz normale Funktion einer Variablen, die wir ableiten können wie eben. Das Zeichen ∂ («d rund») heisst nur: nach dieser Variablen ableiten, die andere bleibt fest. In der Animation kann man x_0 verschieben: Die Tangente im Foto (blau) hat die Steigung ∂u/∂x, die Tangente in der Zeitkurve (rot) die Steigung ∂u/∂t, also die Geschwindigkeit des Punktes.]
 
 == Die Wellengleichung
 
 #align(center)[
   #box(fill: mint.lighten(50%), inset: 0.8em, radius: 8pt)[
-    #text(size: 24pt)[$ underbrace(#zeit[$(partial^2 u) / (partial t^2)$], #zeit(text(font: "Inter", size: 16pt)[Beschleunigung])) = c^2 dot underbrace(#ort[$(partial^2 u) / (partial x^2)$], #ort(text(font: "Inter", size: 16pt)[Krümmung])) $]
+    #text(size: 28pt)[$ underbrace(#zeit[$(partial^2 u) / (partial t^2)$], #zeit(text(font: "Inter", size: 18pt)[Beschleunigung])) = c^2 dot underbrace(#ort[$(partial^2 u) / (partial x^2)$], #ort(text(font: "Inter", size: 18pt)[Krümmung])) $]
   ]
 ]
 
 #pause
 
-#grid(
-  columns: (1.4fr, 1fr),
-  gutter: 1em,
-  image("figures/wave_equation_forces.svg", height: 4.8cm),
-  align(horizon)[
-    In Worten: Jedes Stück der Saite wird #zeit[beschleunigt], und zwar umso stärker, je mehr die Saite dort #ort[gebogen] ist.
+#align(center, image("figures/wave_equation_forces.svg", height: 5cm))
 
-    #v(0.3em)
-    Hügel → nach unten, Tal → nach oben. \
-    Das ist Newtons $F = m a$ für jedes kleine Stück.
-  ],
-)
-
-#speaker-note[Rückblick auf die Ziel-Folie: Jetzt ist die Gleichung ein Satz. Wer jetzt noch nicht alles verstanden hat: kein Problem, die Chladni-Figuren später gehen auch ohne Formeln.]
+#speaker-note[In Worten: Jedes Stück der Saite wird beschleunigt, und zwar umso stärker, je mehr die Saite dort gebogen ist. Hügel: nach unten, Tal: nach oben. Das ist Newtons F = m a für jedes kleine Stück. Rückblick auf die Ziel-Folie: Jetzt ist die Gleichung ein Satz. Wer jetzt noch nicht alles verstanden hat: kein Problem, die Chladni-Figuren gehen auch ohne Formeln.]
 
 == Was bedeutet $c$?
 
 #slide(composer: (1fr, 1fr))[
-  $c$ ist die *Ausbreitungsgeschwindigkeit* der Welle. Sie hängt vom Material ab.
-
-  #v(0.5em)
-  Dieselbe Gleichung beschreibt (in 2D oder 3D) Schall, Licht, Erdbeben, Wasserwellen ... nur $c$ ist anders.
+  #set align(horizon)
+  $c$ = *Geschwindigkeit der Welle* \ (hängt vom Material ab)
 ][
   #table(
     columns: (auto, auto),
     stroke: none,
     inset: 0.5em,
     fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
-    [*Welle*], [*Geschwindigkeit $c$*],
+    [*Welle*], [*$c$*],
     [Schall in Luft], [343 m/s],
     [Schall in Wasser], [1480 m/s],
     [Schall in Aluminium], [ca. 6400 m/s],
@@ -325,21 +261,24 @@ Links ein #ort[*Foto*] (Zeit fest, nur der Ort ändert sich), rechts #zeit[*ein 
   )
 ]
 
+#speaker-note[Dieselbe Gleichung beschreibt (in 2D oder 3D) Schall, Licht, Erdbeben, Wasserwellen. Nur c ist anders.]
+
 == Eine Gleichung aus dem 18. Jahrhundert
 
-#slide(composer: (1fr, 2fr, 1fr))[
-  #photo("images/bernoulli.jpg", [Daniel Bernoulli (1700--1782), Professor in Basel], source: [Stich: J. J. Haid nach J. R. Huber, gemeinfrei], height: 7cm)
+#slide(composer: (1fr, 1.6fr, 1fr))[
+  #photo("images/bernoulli.jpg", [Daniel Bernoulli (1700--1782), Basel], source: [Wellcome Collection, CC BY 4.0], height: 7cm)
 ][
-  #set text(size: 17pt)
-  - Die Wellengleichung ist fast 300 Jahre alt (d'Alembert 1747, Bernoulli, Euler).
-  - Für eine Saite kann man sie *von Hand* lösen.
-  - Aber für eine Platte mit Schraube, eine Geige, ein Erdbeben oder einen Konzertsaal? *Keine Formel!*
+  #set align(horizon)
+  - Saite: lösbar *von Hand*
+  - Geige, Platte, Erdbeben: *keine Formel!*
 
   #v(0.5em)
-  #boxed[Lösung: Wir lassen den *Computer* rechnen. Das ist *numerische Mathematik*.]
+  #boxed[→ Der *Computer* rechnet: \ *numerische Mathematik*]
 ][
-  #photo("images/dalembert.jpg", [Jean-Baptiste le Rond d'Alembert (1717--1783)], source: [Gemälde: M. Quentin de La Tour, Foto: D. Descouens, gemeinfrei], height: 7cm)
+  #photo("images/dalembert.jpg", [Jean le Rond d'Alembert (1717--1783)], source: [M. Quentin de La Tour, gemeinfrei], height: 7cm)
 ]
+
+#speaker-note[Die Wellengleichung ist fast 300 Jahre alt (d'Alembert 1747, Bernoulli, Euler). Daniel Bernoulli war Professor in Basel. Für eine Saite kann man sie von Hand lösen, aber für eine Platte mit Schraube, eine Geige, ein Erdbeben oder einen Konzertsaal gibt es keine Formel.]
 
 = Computersimulation
 
@@ -379,61 +318,61 @@ Links ein #ort[*Foto*] (Zeit fest, nur der Ort ändert sich), rechts #zeit[*ein 
 #v(1fr)
 #align(center, text(size: 16pt, style: "italic")[«Make everything as simple as possible, but not simpler.» -- Albert Einstein])
 
-#speaker-note[Computational Mathematics ist der rote Bereich: aus den Gesetzen ein Modell machen (bei uns die Wellengleichung) und ein Rechenrezept, das der Computer ausführen kann. Die nächsten drei Folien zeigen das Rechenrezept für die Wellengleichung.]
+#speaker-note[Computational Mathematics ist der rote Bereich: aus den Gesetzen ein Modell machen (bei uns die Wellengleichung) und ein Rechenrezept, das der Computer ausführen kann. Die nächsten Folien zeigen das Rechenrezept für die Wellengleichung.]
 
-== Idee 1: Diskretisieren
+== Idee 1: Nur endlich viele Punkte
 
-Ein Computer kann nur *endlich viele* Zahlen speichern. Wir merken uns die Saite nur an Gitterpunkten mit Abstand $h$, wie eine Perlenkette:
+#align(center, image("figures/discretization.svg", height: 6.2cm))
 
-#align(center, image("figures/discretization.svg", height: 5.4cm))
+#align(center)[Statt $u(x)$ nur die Zahlen $u_0, u_1, dots, u_N$ -- wie eine *Perlenkette*]
 
-#align(center)[Statt der Funktion $u(x)$ berechnen wir die Zahlen $u_i approx u(x_i)$ #h(0.5em) mit $x_i = i dot h$.]
+#speaker-note[Ein Computer kann nur endlich viele Zahlen speichern. Wir merken uns die Saite nur an Gitterpunkten mit Abstand h: u_i ≈ u(x_i) mit x_i = i·h.]
 
-== Idee 2: Steigung aus zwei Punkten -- wie bei der Geraden
+== Idee 2: Steigung aus zwei Punkten
 
-#slide(composer: (1.1fr, 1fr))[
+#slide(composer: (1.2fr, 1fr))[
   #image("figures/secants.svg", width: 100%)
 ][
-  Erinnert ihr euch? Die #ort[Ableitung] ist die Steigung, wenn man *ganz nah* hineinzoomt.
+  #set align(horizon)
+  Wie bei der Geraden:
+  $ #ort[$u'(x)$] approx (u(x + h) - u(x)) / h $
 
   #v(0.3em)
-  Der Computer zoomt nur *ein bisschen*: Er nimmt zwei Gitterpunkte und rechnet die Steigung der Geraden durch sie:
-  $ #ort[$u'(x)$] approx (u(x + h) - u(x)) / h = "nach oben" / "nach rechts" $
-
-  Je kleiner $h$, desto näher liegt diese Steigung am exakten Wert $0.40$.
+  Kleineres $h$ → genauer
 ]
+
+#speaker-note[Erinnerung an die Geraden-Folie: Die Tangente kann der Computer nicht direkt zeichnen. Er nimmt zwei nahe Gitterpunkte und rechnet die Steigung der Geraden durch sie (Sekante): nach oben durch nach rechts. Je kleiner h, desto näher liegt diese Steigung an der Tangente (exakter Wert 0.40).]
 
 == Idee 3: Krümmung = Abstand zu den Nachbarn
 
-#slide(composer: (1.2fr, 1fr))[
+#slide(composer: (1.3fr, 1fr))[
   #image("figures/neighbours.svg", width: 100%)
 ][
-  Auf dem Gitter ist die #ort[Krümmung] ganz einfach:
-
+  #set align(horizon)
   $ #ort[Krümmung] quad ~ quad (u_(i-1) + u_(i+1)) / 2 - u_i $
 
-  #v(0.2em)
-  «Mittelwert der Nachbarn minus ich»: auf einem Hügel negativ, in einem Tal positiv.
+  #v(0.5em)
+  #boxed[Jede Perle wird zum *Mittelwert ihrer Nachbarn* hin #zeit[beschleunigt].]
 
   #v(0.3em)
-  #boxed[Die Wellengleichung wird zur Regel: *Jede Perle wird zum Mittelwert ihrer Nachbarn hin #zeit[beschleunigt]*. Der Computer wendet sie auf jede Perle an, Zeitschritt für Zeitschritt.]
+  #animation("perlen.html")[Animation: Perlenkette]
 ]
 
-#speaker-note[Genauer: u_xx ≈ (u_(i-1) - 2u_i + u_(i+1)) / h² = 2/h² · (Mittelwert der Nachbarn minus u_i). Das ist genau das Verfahren, mit dem die Bilder auf der nächsten Folie gerechnet sind (leapfrog in make_figures.py).]
+#speaker-note[«Mittelwert der Nachbarn minus ich»: auf einem Hügel negativ, in einem Tal positiv. Damit wird die Wellengleichung zu einer Regel, die der Computer auf jede Perle anwendet, Zeitschritt für Zeitschritt. Genauer: u_xx ≈ (u_(i-1) - 2u_i + u_(i+1)) / h² = 2/h² · (Mittelwert der Nachbarn minus u_i). In der Animation kann man die Kette mit der Maus zupfen.]
 
 == Wie fein muss das Gitter sein?
 
-Eine Saite der Länge 10, die links im Takt hin und her bewegt wird. Gitterabstand $H$:
+#align(center, image("figures/refinement.svg", height: 9cm))
 
-#align(center, image("figures/refinement.svg", height: 8.6cm))
+#speaker-note[Eine Saite der Länge 10, die links im Takt hin und her bewegt wird. Gitterabstand H: Bei grobem Gitter ist die Simulation falsch, bei feinem Gitter stimmt sie mit der exakten Lösung überein.]
 
 == Genauigkeit kostet Rechenzeit
 
-#boxed[Je kleiner der Gitterabstand $H$, desto *genauer*, aber auch desto *aufwendiger* ist die Simulation.]
-
-  #v(0.5em)
-  Anzahl Gitterpunkte in einem Würfel der Kantenlänge 1:
-
+#slide(composer: (1fr, 1fr))[
+  #set align(horizon)
+  Feineres Gitter → *genauer*, \ aber auch *mehr Rechenzeit*
+][
+  #set text(size: 16pt)
   #table(
     columns: (auto, auto, auto, auto),
     stroke: none,
@@ -445,125 +384,110 @@ Eine Saite der Länge 10, die links im Takt hin und her bewegt wird. Gitterabsta
     [0.01], [100], [10'000], [1'000'000],
     [0.001], [1'000], [1'000'000], [1'000'000'000],
   )
-
-== Komplizierte Formen: Dreiecke statt Gitter
-
-#slide(composer: (1fr, 1.6fr, 1.3fr))[
-  #image("figures/fem_guitar.svg", height: 8.5cm)
-][
-  Echte Objekte sind keine Linien oder Quadrate.
-
-  #v(0.3em)
-  *Finite-Elemente-Methode (FEM):*
-  - Objekt in viele kleine Dreiecke zerlegen
-  - die Idee bleibt dieselbe: Jedes Stück wird von seinen Nachbarn gezogen
-
-  #v(0.3em)
-  Standard in der Technik: Autos, Brücken, Flugzeuge, Medizin, Computergrafik.
-][
-  #photo("images/fem_crankshaft.jpg", [FEM-Gitter einer Kurbelwelle], source: [Bild: MTB-Biker, CC BY-SA 4.0])
 ]
+
+#speaker-note[Anzahl Gitterpunkte in einem Würfel der Kantenlänge 1. In 3D wird es sehr schnell sehr teuer.]
+
+== Komplizierte Formen: Dreiecke
+
+#slide(composer: (1fr, 2fr))[
+  #align(center, image("figures/fem_guitar.svg", height: 8cm))
+][
+  #set align(horizon)
+  *Finite Elemente:* Objekt in kleine Dreiecke zerlegen
+
+  #v(0.5em)
+  #photo("images/cfd_delta_wing.jpg", [Simulierte Luftströmung an einem Flügel], source: [Bild: Vilhelm.s, CC0], width: 100%)
+]
+
+#speaker-note[Echte Objekte sind keine Linien oder Quadrate. Die Finite-Elemente-Methode zerlegt sie in viele kleine Dreiecke (oder Tetraeder). Die Idee bleibt dieselbe: Jedes Stück wird von seinen Nachbarn gezogen. Standard in der Technik: Autos, Brücken, Flugzeuge, Medizin, Computergrafik.]
 
 = Chladni-Figuren
 
-== Ernst Florens Friedrich Chladni (1756--1827)
+== Ernst Chladni (1756--1827)
 
 #slide(composer: (1fr, 1fr, 1.2fr))[
-  #photo("images/chladni_portrait.jpg", [Ernst Chladni], source: [Stich: G.-L. Chrétien 1809, gemeinfrei], height: 6.5cm)
+  #photo("images/chladni_portrait.jpg", [Ernst Chladni], source: [Stich: F. W. Bollinger, gemeinfrei], height: 7cm)
 ][
-  #photo("images/chladni_bow.png", [Platte mit Geigenbogen angestrichen], source: [Illustration, 19. Jh., gemeinfrei], height: 6.5cm)
+  #photo("images/chladni_bow.png", [Platte mit Geigenbogen angestrichen], source: [Illustration, 19. Jh., gemeinfrei], height: 7cm)
 ][
-  - 1787: «Entdeckungen über die Theorie des Klanges»
-  - Sand auf einer Metallplatte, Platte mit dem Geigenbogen anstreichen → Muster!
-  - Napoleon: *«Dieser Mann lässt die Töne sehen.»*
-  - Er setzte einen Preis aus für die mathematische Erklärung.
+  #set align(horizon)
+  Sand + Platte + Geigenbogen \ → *Muster!*
+
+  #v(0.8em)
+  _«Dieser Mann lässt die Töne sehen.»_ \
+  #text(size: 16pt)[-- Napoleon]
 ]
 
-#speaker-note[Wiedereinstieg: Ab hier braucht man keine Formeln mehr. Wer bei den Ableitungen ausgestiegen ist, kann hier wieder voll mitmachen.]
+#speaker-note[Wiedereinstieg: Ab hier braucht man keine Formeln mehr. 1787: «Entdeckungen über die Theorie des Klanges». Napoleon setzte einen Preis aus für die mathematische Erklärung.]
 
-== Stehende Wellen auf einer Saite
+== Stehende Wellen
 
-#slide(composer: (1.3fr, 1fr))[
+#slide(composer: (1.5fr, 1fr))[
   #image("figures/standing_waves.svg", width: 100%)
 ][
-  Eine eingespannte Saite kann in ganz bestimmten *Formen* schwingen, die nicht weiterwandern: *stehende Wellen*.
+  #set align(horizon)
+  - Form bleibt, nur hin und her
+  - #zeit[rote Punkte] bewegen sich *nie*: *Knoten*
 
-  #v(0.3em)
-  - Die Form bleibt gleich. Sie wird nur grösser, kleiner und klappt um.
-  - Die #zeit[roten Punkte] bewegen sich *nie*: die *Knoten*.
-  - Zählt die Bäuche: 1, 2, 3, 4, ...
-
-  #v(0.3em)
-  #animation("animations/stehende_welle.html")[Animation: stehende Welle]
-  #h(0.3em)
-  #animation("animations/raumzeit.html?modus=eigen")[Raum-Zeit-Bild]
+  #v(0.5em)
+  #animation("stehende_welle.html")[Animation: stehende Welle]
 ]
 
-#speaker-note[Im Raum-Zeit-Bild (Modus «stehende Welle») sieht man die Knoten als senkrechte weisse Streifen: Dort ist ∂u/∂t immer null, der Punkt bewegt sich nie. Wer will, kann das mit der Tangente (rot) prüfen.]
+#speaker-note[Eine eingespannte Saite kann in ganz bestimmten Formen schwingen, die nicht weiterwandern: stehende Wellen. Die Form bleibt gleich, sie wird nur grösser, kleiner und klappt um. Zählt die Bäuche: 1, 2, 3, 4. Im Raum-Zeit-Bild (Animation, Modus «stehende Welle») sieht man die Knoten als senkrechte weisse Streifen: dort ist ∂u/∂t immer null.]
 
 == Warum nur bestimmte Töne?
 
-#slide(composer: (1fr, 1fr))[
-  - Die Saite ist an *beiden Enden fest*.
-  - Also passen nur *ganze* Anzahlen von Bäuchen hinein: 1, 2, 3, ... -- aber nicht 2½.
-  - Mehr Bäuche → kürzere Bäuche → schnellere Schwingung → *höherer Ton*.
+#align(center + horizon)[
+  Beide Enden fest → nur *ganze* Anzahl Bäuche: 1, 2, 3, ...
 
-  #v(0.5em)
-  #boxed[Jede Saite hat nur ganz bestimmte Frequenzen: Grundton $f_1$ und Obertöne $2 f_1, 3 f_1, ...$ \ Darum klingt eine Gitarre nach einem Ton und nicht nach Rauschen.]
-][
-  #align(center + horizon)[
-    #animation("animations/stehende_welle.html")[Animation: auch Zwischenwerte ausprobieren]
+  #v(0.6em)
+  mehr Bäuche → *höherer Ton*
 
-    #v(0.5em)
-    #caption[Mit «auch Zwischenwerte erlauben» sieht man: \ bei $n = 2.5$ ist das rechte Ende nicht mehr fest.]
-  ]
+  #v(0.6em)
+  #animation("stehende_welle.html")[Animation: Zwischenwerte ausprobieren]
 ]
+
+#speaker-note[2½ Bäuche geht nicht, sonst wäre das rechte Ende nicht fest (in der Animation «auch Zwischenwerte erlauben» anklicken). Mehr Bäuche heisst kürzere Bäuche, schnellere Schwingung, höherer Ton. Jede Saite hat nur ganz bestimmte Frequenzen: Grundton f_1 und Obertöne 2f_1, 3f_1, ... Darum klingt eine Gitarre nach einem Ton und nicht nach Rauschen.]
 
 == Resonanz
 
-#slide(composer: (1fr, 1fr))[
-  *Schaukel:* Wer im richtigen Takt anstösst, schaukelt immer höher. Im falschen Takt passiert fast nichts.
+#align(center + horizon)[
+  Richtiger Takt → *Resonanz*: die Platte schwingt stark
 
-  #v(0.5em)
-  *Chladni-Platte:* Der Lautsprecher schüttelt die Schraube in der Mitte mit der Frequenz $f$.
-  - $f$ passt zu keiner stehenden Welle: Die Platte bewegt sich kaum.
-  - $f$ passt zu einer stehenden Welle: *Resonanz!* Die Platte schwingt stark, und zwar in der Form dieser stehenden Welle.
-][
-  #boxed[
-    Wenn ihr am Frequenzknopf dreht, «sucht» ihr die Frequenzen, bei denen eine stehende Welle auf die Platte passt.
-
-    #v(0.3em)
-    Bei jeder Resonanz erscheint ein anderes Muster.
-  ]
+  #v(0.6em)
+  #boxed[Am Frequenzknopf drehen = \ Frequenzen *suchen*, bei denen eine stehende Welle passt]
 ]
+
+#speaker-note[Schaukel: Wer im richtigen Takt anstösst, schaukelt immer höher. Im falschen Takt passiert fast nichts. Chladni-Platte: Der Lautsprecher schüttelt die Schraube in der Mitte mit der Frequenz f. Passt f zu keiner stehenden Welle, bewegt sich die Platte kaum. Passt f, schwingt die Platte stark, in der Form dieser stehenden Welle. Bei jeder Resonanz erscheint ein anderes Muster.]
 
 == Von der Saite zur Platte
 
-#slide(composer: (1.4fr, 1fr))[
+#slide(composer: (1.6fr, 1fr))[
   #image("figures/plate_3d_and_sand.png", width: 100%)
 ][
-  - Saite: Knoten sind *Punkte*.
-  - Platte: Knoten sind *Linien*, die *Knotenlinien*.
+  #set align(horizon)
+  Saite: Knoten-*Punkte* \
+  Platte: Knoten-*Linien*
 
   #v(0.5em)
-  Der Sand wird von den bewegten Stellen weggeschleudert und bleibt dort liegen, wo sich die Platte *nicht* bewegt.
-
-  #v(0.5em)
-  #boxed[Chladni-Figur = Knotenlinien einer stehenden Welle]
+  #boxed[Sand sammelt sich dort, wo die Platte *still* steht.]
 ]
+
+#speaker-note[Der Sand wird von den bewegten Stellen weggeschleudert und bleibt dort liegen, wo sich die Platte nicht bewegt: auf den Knotenlinien. Chladni-Figur = Knotenlinien einer stehenden Welle.]
 
 == Simulierte Chladni-Figuren
 
 #align(center)[#image("figures/chladni_gallery.png", height: 8.4cm)]
 
-#align(center)[Höhere Frequenz → mehr Knotenlinien → feineres Muster]
+#align(center)[Höhere Frequenz → feineres Muster]
 
 == Experiment und Simulation
 
 #slide(composer: (1fr, 1fr))[
   #photo("images/sand_pattern_photo.png", [Experiment], source: [Foto: TecDay 2025], height: 7cm)
 ][
-  #photo("figures/chladni_single.png", [Simulation: stehende Welle bei 925 Hz], height: 7cm)
+  #photo("figures/chladni_single.png", [Simulation: 925 Hz], height: 7cm)
 ]
 
 == Alles zum Nachschauen
@@ -573,33 +497,22 @@ Eine Saite der Länge 10, die links im Takt hin und her bewegt wird. Gitterabsta
   #align(center + horizon, qrcode(website, width: 7cm))
 ][
   #set align(horizon)
-  Die Simulationen und diese Folien findet ihr hier:
-
-  #v(0.4em)
   #boxed(text(size: if short-url == none { 17pt } else { 26pt }, weight: "bold", link(website, shown-url.trim("https://", at: start))))
 
   #v(0.6em)
-  - alle Animationen aus dem Vortrag zum Ausprobieren
-  - die Folien als PDF
-  - bald: ein Chladni-Spiel
-
-  #v(0.4em)
-  #caption[QR-Code mit dem Handy scannen oder die Adresse im Browser eintippen.]
+  Animationen, Folien, Chladni-Spiel
 ]
 
 == Jetzt seid ihr dran!
 
 #slide(composer: (1.2fr, 1fr))[
-  + Dreht die Frequenz *langsam* hoch. Wann entsteht ein Muster?
-  + Notiert die *Frequenz* und skizziert das *Muster*.
-  + Vergleicht mit der *Simulation*: Stimmen die Frequenzen? Wenn nicht, woran könnte es liegen?
-  + *Knobelfrage:* Manche simulierten Muster tauchen im Experiment nie auf. Warum?
-
-  #v(0.5em)
-  #text(size: 16pt)[Tipp: Lautstärke nicht zu hoch, sonst springt der Sand nur noch herum.]
+  + Frequenz *langsam* hochdrehen
+  + Frequenz notieren, Muster skizzieren
+  + Mit der *Simulation* vergleichen
+  + *Knobelfrage:* Manche Muster tauchen nie auf. Warum?
 ][
   #photo("images/setup_diagram.png", [Versuchsaufbau], source: [Grafik: TecDay 2025])
-  #speaker-note[Auflösung der Knobelfrage: Der Lautsprecher drückt nur in der Mitte. Stehende Wellen, bei denen sich die Mitte nicht bewegt (z.B. eine Knotenlinie durch die Mitte), werden dort nicht angeschoben, bekommen keine Energie und erscheinen deshalb nicht.]
+  #speaker-note[Tipp: Lautstärke nicht zu hoch, sonst springt der Sand nur noch herum. Auflösung der Knobelfrage: Der Lautsprecher drückt nur in der Mitte. Stehende Wellen, bei denen sich die Mitte nicht bewegt (z.B. eine Knotenlinie durch die Mitte), werden dort nicht angeschoben, bekommen keine Energie und erscheinen deshalb nicht.]
 ]
 
 == Bildnachweise
@@ -612,20 +525,19 @@ Eine Saite der Länge 10, die links im Takt hin und her bewegt wird. Gitterabsta
   inset: 0.32em,
   fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
   [*Bild*], [*Urheber*], [*Lizenz*], [*Quelle*],
-  [Surfer], [Steve Hillebrand, U.S. Fish and Wildlife Service], [gemeinfrei], commons("Surfer_crouches_low_in_the_barrel_of_a_wave.jpg"),
-  [Fledermaus (_Myotis bechsteinii_)], [Dietmar Nill], [CC BY 2.5], commons("Myotis_bechsteinii-flying.jpg"),
+  [Surfer, Teahupoʻo], [The Last Minute], [CC BY 2.0], commons("Teahupoo1.jpg"),
+  [Fledermaus (_Myotis bechsteinii_)], [Dietmar Nill (Schallwellen eingezeichnet)], [CC BY 2.5], commons("Myotis_bechsteinii-flying.jpg"),
   [Ultraschallbild], [Goleisureintl], [CC BY 4.0], commons("Obstetric_ultrasound_scan_monitor_showing_20-week_human_fetus_profile_in_Navi_Mumbai_2015.jpg"),
-  [Seismik-Schiff «Ramform Challenger»], [flickr-Nutzer 28179929\@N08], [CC BY-SA 2.0], commons("Valletta_Harbour_from_Senglea_with_the_Petroleum_Geo-Services_owned_seismic_vessel_Ramform_Challenger.jpg"),
-  [Daniel Bernoulli], [Stich von J. J. Haid nach J. R. Huber], [gemeinfrei], commons("Daniel_Bernoulli_001.jpg"),
+  [Daniel Bernoulli], [Stich, Wellcome Collection (V0000487)], [CC BY 4.0], commons("Daniel_Bernoulli._Engraving._Wellcome_V0000487.jpg"),
   [Jean le Rond d'Alembert], [Gemälde von M. Quentin de La Tour, Foto: Didier Descouens], [gemeinfrei], commons("Maurice_Quentin_de_La_Tour_-_Portrait_de_Jean_Le_Rond_d'Alembert.jpg"),
-  [FEM-Gitter einer Kurbelwelle], [MTB-Biker], [CC BY-SA 4.0], commons("FEM-Modell_einer_Kurbellwelle.jpg"),
-  [Ernst Chladni], [Stich von Gilles-Louis Chrétien, 1809], [gemeinfrei], commons("Chladni_portrait_by_Chretien_1809.jpg"),
+  [Luftströmung am Deltaflügel], [Vilhelm.s (Ausschnitt)], [CC0], commons("CFD_visualisation_of_leading-edge_vortex_breakdown_over_a_65°_delta_wing.png"),
+  [Ernst Chladni], [Stich von F. W. Bollinger, Bibliothèque nationale de France (Ausschnitt)], [gemeinfrei], commons("Ernest_Chladni_-_Friedrich_Wilhelm_Bollinger_-_btv1b84164470.jpg"),
   [Platte mit Geigenbogen], [unbekannt (19. Jh.)], [gemeinfrei], commons("Bowing_chladni_plate.png"),
   [Chladni-Platte, Sandmuster, Versuchsaufbau], [TecDay 2025, Universität Basel], [--], [eigene Aufnahmen],
 )
 
 #v(0.3em)
-#text(size: 11pt)[Alle Diagramme und Simulationen: eigene Abbildungen (`figures/make_figures.py`).]
+#text(size: 11pt)[Alle Diagramme, Simulationen und Animationen: eigene Abbildungen (`figures/make_figures.py`, `animations/`).]
 
 #focus-slide[
   Vielen Dank! \
