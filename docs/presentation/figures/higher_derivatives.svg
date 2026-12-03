@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-03T09:25:05.471327</dc:date>
+    <dc:date>2026-12-03T09:27:51.324992</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -124,7 +124,7 @@ L 420.520073 105.07642
 L 424.39371 97.690707 
 L 426.976135 92.549931 
 L 426.976135 92.549931 
-" clip-path="url(#p7d0db80ef0)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p650f0cb929)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_3">
     <path d="M 21.6 242.36952 
@@ -530,7 +530,7 @@ L 847.38377 108.693802
 L 855.131045 99.141546 
 L 860.295895 92.549931 
 L 860.295895 92.549931 
-" clip-path="url(#p3178cd87ad)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p8d39824fcc)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_6">
     <path d="M 454.91976 242.36952 
@@ -815,7 +815,7 @@ z
     <path d="M 40.903625 451.429589 
 L 426.976135 326.579931 
 L 426.976135 326.579931 
-" clip-path="url(#pb91ba0965b)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p800eb8b243)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_9">
     <path d="M 21.6 476.39952 
@@ -974,7 +974,7 @@ z
     <path d="M 474.223385 326.579931 
 L 860.295895 326.579931 
 L 860.295895 326.579931 
-" clip-path="url(#p4c869e0608)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
+" clip-path="url(#p6538bf253a)" style="fill: none; stroke: #1f6f8b; stroke-width: 4; stroke-linecap: square"/>
    </g>
    <g id="patch_12">
     <path d="M 454.91976 476.39952 
@@ -1146,16 +1146,16 @@ z
   </g>
  </g>
  <defs>
-  <clipPath id="p7d0db80ef0">
+  <clipPath id="p650f0cb929">
    <rect x="21.6" y="67.58" width="424.67976" height="174.78952"/>
   </clipPath>
-  <clipPath id="p3178cd87ad">
+  <clipPath id="p8d39824fcc">
    <rect x="454.91976" y="67.58" width="424.67976" height="174.78952"/>
   </clipPath>
-  <clipPath id="pb91ba0965b">
+  <clipPath id="p800eb8b243">
    <rect x="21.6" y="301.61" width="424.67976" height="174.78952"/>
   </clipPath>
-  <clipPath id="p4c869e0608">
+  <clipPath id="p6538bf253a">
    <rect x="454.91976" y="301.61" width="424.67976" height="174.78952"/>
   </clipPath>
  </defs>

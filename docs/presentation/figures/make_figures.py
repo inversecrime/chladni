@@ -318,19 +318,23 @@ def higher_derivatives():
 
 def throws():
     """Many solutions of h''(t) = -9.81: throws with different start height and speed."""
-    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    fig, ax = plt.subplots(figsize=(6.5, 4.6))
     t = np.linspace(0, 3.2, 400)
     for h0, v0 in [(0, 8), (0, 12), (5, 4), (10, 0), (2, 14), (15, 6)]:
         h = h0 + v0 * t - 4.905 * t**2
         mask = h >= 0
-        ax.plot(t[mask], h[mask], color=GRAY, lw=1.8)
+        ax.plot(t[mask], h[mask], color=GRAY, lw=2)
     h = 2 + 10 * t - 4.905 * t**2
     mask = h >= 0
-    ax.plot(t[mask], h[mask], color=DARK, lw=3.5)
-    ax.set_xlabel("Zeit $t$ [s]", color=RED)
-    ax.set_ylabel("Höhe $h(t)$ [m]")
+    ax.plot(t[mask], h[mask], color=DARK, lw=4)
+    ax.set_xlabel("Zeit $t$ [s]", color=RED, fontsize=16)
+    ax.set_ylabel("Höhe $h(t)$ [m]", fontsize=16)
     ax.set_xlim(0, 3.2)
     ax.set_ylim(0, 20)
+    ax.set_xticks([0, 1, 2, 3])
+    ax.set_yticks([0, 5, 10, 15, 20])
+    ax.tick_params(labelsize=14)
+    ax.spines[["top", "right"]].set_visible(False)
     save(fig, "throws.svg")
 
 

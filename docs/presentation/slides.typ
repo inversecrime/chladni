@@ -154,7 +154,7 @@
 // 4 Differentialgleichung, 5 Funktionen von zwei Variablen, 6 Wellengleichung, 7 Zusammenfassung
 // ---------------------------------------------------------------------------------------------
 
-== 1 · Erinnerung: Funktionen
+== Erinnerung: Funktionen
 
 #slide(composer: (1fr, 1fr))[
   #image("figures/temperature_day.svg", width: 100%)
@@ -164,7 +164,7 @@
 
 #speaker-note[Links: Zu jeder Uhrzeit t gehört eine Temperatur T(t). Die Variable muss nicht x heissen. Rechts: Zu jedem Punkt (x, y) auf der Karte gehört eine Höhe h(x, y). Das ist eine Funktion von zwei Variablen, ihr Graph ist eine Fläche. Beide Beispiele kommen wieder: Funktionen der Zeit beim Wurf (Schritt 4), die Landschaft bei den partiellen Ableitungen (Schritt 5).]
 
-== 2 · Die Steigung einer Geraden
+== Die Steigung einer Geraden
 
 #slide(composer: (1.3fr, 1fr))[
   #image("figures/line_slope.svg", width: 100%)
@@ -175,7 +175,7 @@
 
 #speaker-note[Das kennen alle: zwei Punkte nehmen, «nach oben durch nach rechts». Positiv: steigt, negativ: fällt, null: flach. Bei einer Geraden ist die Steigung überall gleich.]
 
-== 2 · Die Steigung einer Kurve
+== Die Steigung einer Kurve
 
 #slide(composer: (1.6fr, 1fr))[
   #image("figures/hiking_profile.svg", width: 100%)
@@ -191,7 +191,7 @@
 
 #speaker-note[Profil einer Bergstrasse: Die Steigung ändert sich von Stelle zu Stelle. An jeder Stelle nimmt man die Tangente, die Gerade, die die Kurve dort berührt, und ihre Steigung. Das Signal «Starke Steigung» kennen alle aus den Alpen: 10 % heisst 10 m nach oben auf 100 m nach rechts.]
 
-== 2 · Die Ableitung
+== Die Ableitung
 
 #slide(composer: (1fr, 1.1fr))[
   #image("figures/tangent_notation.svg", width: 100%)
@@ -205,7 +205,7 @@
 
 #speaker-note[Ein Punkt auf der Kurve, die Tangente dort, ihr Steigungsdreieck: 1 nach rechts, 0.8 nach oben. Diese Zahl heisst Ableitung an der Stelle x. Zwei Schreibweisen: df/dx oder kurz f'(x) («f Strich»). Vielleicht habt ihr f' schon gesehen. Warum df/dx? Das zeigt die nächste Folie.]
 
-== 2 · Warum schreibt man $(d f) / (d x)$?
+== Warum schreibt man $(d f) / (d x)$?
 
 #grid(
   columns: (1fr, 1fr, 1fr),
@@ -226,7 +226,7 @@
 
 #speaker-note[Zwei Punkte auf der Kurve, Steigungsdreieck wie bei der Geraden: Δf durch Δx. Jetzt schieben wir den zweiten Punkt immer näher: Die Sekante dreht sich zur Tangente. Für ein unendlich kleines Δx schreibt man d statt Δ. Darum df/dx. Oft schreibt man kürzer f'(x), vielleicht habt ihr das schon gesehen. Das gilt für glatte Kurven, bei einem Knick gibt es keine eindeutige Tangente (Zusatz-Animation «Hineinzoomen»).]
 
-== 3 · Höhere Ableitungen
+== Höhere Ableitungen
 
 #align(center, image("figures/higher_derivatives.svg", width: 100%))
 
@@ -234,7 +234,7 @@
 
 #speaker-note[In der Animation läuft ein Punkt von links nach rechts. Die Steigung der Tangente oben links ist der Wert oben rechts: So entsteht f' Stück für Stück. Dasselbe noch einmal mit f' ergibt f'', und mit f'' ergibt f'''. Bei x³ − 3x wird es immer einfacher: Parabel, Gerade, Konstante. Wichtig für später: f'' sagt, wie die Kurve gebogen ist. Wo f'' < 0 ist, biegt sich f nach unten (Hügel), wo f'' > 0 ist, nach oben (Tal). Das brauchen wir bei der Wellengleichung (Krümmung).]
 
-== 4 · Differentialgleichungen
+== Differentialgleichungen
 
 // Zwei gleich aufgebaute Karten: links die normale Gleichung, rechts die Differentialgleichung
 #let de-card(title, unknown, body) = block(
@@ -278,27 +278,32 @@
 
 #speaker-note[Bei einer normalen Gleichung ist eine Zahl gesucht, und es kann mehrere Lösungen geben (hier ±1). Bei einer Differentialgleichung ist eine ganze Funktion gesucht. f'(x) = 2f(x) heisst: die Steigung ist überall doppelt so gross wie der Wert, die Funktion wächst proportional zu sich selbst (Zinsen, Bakterien). Unser Beispiel ist das eingerahmte: der Wurf.]
 
-== 4 · Unser Beispiel: der Wurf
+== Unser Beispiel: der Wurf
 
-#slide(composer: (1.3fr, 1fr))[
-  #image("figures/throws.svg", width: 100%)
-][
-  #set align(horizon)
-  #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt)[$zeit(h''(t)) = -g$] #h(0.4em) #text(size: 16pt)[$g = 9.81$]
+#grid(
+  columns: (1.35fr, 1fr),
+  column-gutter: 1.2em,
+  rows: 10.4cm,
+  align(center + horizon, image("figures/throws.svg", height: 9.8cm)),
+  block(width: 100%, height: 100%, fill: mint.lighten(65%), radius: 8pt, inset: (x: 1em, y: 0.9em), align(center + horizon, stack(
+    spacing: 1.3em,
+    stack(spacing: 0.4em,
+      box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt, fill: white, text(size: 28pt)[$h''(t) = -g$]),
+      text(size: 15pt, fill: dark.lighten(25%))[$g = 9.81$ m/s#super[2]]),
+    text(size: 18pt, grid(columns: 2, column-gutter: 0.8em, row-gutter: 0.6em, align: (right, left),
+      zeit[$h'(t)$], zeit[Geschwindigkeit],
+      zeit[$h''(t)$], zeit[Beschleunigung],
+    )),
+    text(size: 18pt)[Gesucht: eine *Funktion* $h(t)$],
+    text(size: 18pt)[Viele Lösungen: \ es kommt auf den *Start* an],
+  ))),
+)
 
-  #v(0.3em)
-  #zeit[$h'$ = Geschwindigkeit] \
-  #zeit[$h''$ = Beschleunigung]
-
-  #v(0.4em)
-  Gesucht: eine *Funktion* $h(t)$ \
-  → viele Lösungen! \ Man braucht den *Start*.
-  #animation("wurf.html")[Animation: Wurf]
-]
+#animation("wurf.html")[Animation: Wurf]
 
 #speaker-note[Ein Ball wird geworfen, h(t) ist seine Höhe zur Zeit t. Ableitung nach der Zeit: Wie schnell ändert sich die Höhe? Das ist die Geschwindigkeit. Zweite Ableitung: die Beschleunigung. Newton sagt: Die Beschleunigung ist immer −g = −9.81 m/s². Welche Funktion erfüllt das? Alle Wurfparabeln (grau)! Welche es ist, hängt vom Start ab: Höhe und Geschwindigkeit beim Abwurf.]
 
-== 5 · Zwei Variablen: die Landkarte
+== Zwei Variablen: die Landkarte
 
 #slide(composer: (0.85fr, 1.3fr))[
   #image("figures/topo_map.svg", width: 100%)
@@ -321,7 +326,7 @@
 
 #speaker-note[Dieselbe Landschaft wie am Anfang, jetzt als Karte mit Höhenlinien wie auf einer Landeskarte. Wenn ich nach Osten gehe, ändert sich nur x, y bleibt fest: Das ist eine ganz normale Ableitung, aber in eine von mehreren möglichen Richtungen. Darum schreibt man ∂ («d rund») statt d. Das d ist für Funktionen mit nur einer Variablen reserviert, dort gibt es nur eine Richtung.]
 
-== 5 · Die Saite als Film: Ort und Zeit
+== Die Saite als Film: Ort und Zeit
 
 #slide(composer: (1fr, 1.2fr))[
   #image("figures/space_time.svg", width: 100%)
@@ -345,7 +350,7 @@
 
 #speaker-note[Jedes Bild des Films ist ein Foto der Saite. Übereinander gestapelt ergibt das eine Landschaft über der (x, t)-Ebene (Farbe = Auslenkung). Waagrechte Linie (blau): ein Foto, Zeit fest, Ableitung nach x = Steigung und Krümmung wie in Schritt 2 und 3. Senkrechte Linie (rot): ein Punkt im Lauf der Zeit, Ort fest, Ableitung nach t = Geschwindigkeit und Beschleunigung wie beim Wurf in Schritt 4.]
 
-== 6 · Die Wellengleichung
+== Die Wellengleichung
 
 #align(center)[
   #box(fill: mint.lighten(50%), inset: 0.8em, radius: 8pt)[
@@ -359,7 +364,7 @@
 
 #speaker-note[Eine Differentialgleichung, diesmal für eine Funktion von zwei Variablen. In Worten: Jedes Stück der Saite wird beschleunigt, und zwar umso stärker, je mehr die Saite dort gebogen ist. Hügel: nach unten, Tal: nach oben. Das ist Newton wie beim Wurf, aber für jedes kleine Stück der Saite. Und wie beim Wurf braucht man Zusatzinformation: Die Enden der Saite sind fest, und man muss wissen, wie sie am Anfang aussieht. Das kommt bei den stehenden Wellen wieder.]
 
-== 6 · Was bedeutet $c$?
+== Was bedeutet $c$?
 
 #slide(composer: (1fr, 1fr))[
   #set align(horizon)
@@ -381,7 +386,7 @@
 
 #speaker-note[Dieselbe Gleichung beschreibt (in 2D oder 3D) Schall, Licht, Erdbeben, Wasserwellen. Nur c ist anders.]
 
-== 7 · Zusammenfassung
+== Zusammenfassung
 
 #{
   set text(size: 14pt)
