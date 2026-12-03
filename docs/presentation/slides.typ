@@ -158,7 +158,7 @@
   Licht, Wärme, Strömungen, Quanten, Gravitation, ...
   #v(0.6em)
   Navier--Stokes (Strömungen): seit 2000 ein offenes *1-Million-Dollar*-Problem. \
-  Im September 2026 hat eine *KI* von OpenAI einen Beweis vorgelegt -- er wird noch geprüft.
+  Im September 2026 hat eine KI von OpenAI einen Beweis vorgelegt -- er wird noch geprüft.
 ]
 
 #speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen; nach etwa zehn Minuten können die Schüler sie lesen. Trivia: Maxwell-, Wärme-, Navier-Stokes-, Schrödinger- und Einstein-Gleichungen sind alle partielle Differentialgleichungen. Navier-Stokes (3D): eines der sieben Millennium-Probleme des Clay-Instituts (2000), 1 Mio. Dollar. Am 8.9.2026 hat OpenAI einen von einem internen KI-Modell erzeugten Beweis veröffentlicht; Stand Dezember 2026 noch nicht unabhängig bestätigt, Clay führt das Problem weiter als offen, und es gibt einen Prioritätsstreit. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
