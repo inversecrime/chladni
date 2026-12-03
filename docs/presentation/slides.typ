@@ -231,7 +231,7 @@
 
 #uncover("4-")[
   #align(center)[
-    Bei unendlich kleinem $Delta x$ schreibt man stattdessen $d$:
+    Bei unendlich kleinem $Delta$ schreibt man stattdessen $d$:
     #v(0.1em)
     #text(size: 24pt)[$display(ort((d f) / (d x))) = ort(f'(x))$]
     #animation("ableitung.html")[Animation: Sekante wird Tangente]
