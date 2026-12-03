@@ -309,23 +309,6 @@ def higher_derivatives():
     save(fig, "higher_derivatives.svg")
 
 
-def x_squared_equals_4():
-    """An ordinary equation: x^2 = 4 has the two solutions x = -2 and x = 2."""
-    x = np.linspace(-3, 3, 300)
-    fig, ax = plt.subplots(figsize=(5, 3.6))
-    ax.plot(x, x**2, color=BLUE, lw=3)
-    ax.axhline(4, color=DARK, lw=1.5, ls="--")
-    ax.plot([-2, 2], [4, 4], "o", color=DARK, ms=9, zorder=5)
-    for s in [-2, 2]:
-        ax.plot([s, s], [0, 4], color=DARK, lw=1, ls=":")
-    ax.set_xticks([-2, 0, 2])
-    ax.set_yticks([0, 4])
-    ax.set_ylim(0, 7)
-    ax.set_xlabel("$x$")
-    ax.text(0, 4.35, "$x^2 = 4$", ha="center", fontsize=15)
-    save(fig, "x_squared_equals_4.svg")
-
-
 def throws():
     """Many solutions of h''(t) = -9.81: throws with different start height and speed."""
     fig, ax = plt.subplots(figsize=(6.5, 3.8))
@@ -891,7 +874,6 @@ if __name__ == "__main__":
     delta_steps()
     x_squared()
     higher_derivatives()
-    x_squared_equals_4()
     throws()
     topo_map()
     line_slope()

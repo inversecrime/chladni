@@ -249,42 +249,42 @@
 
 #speaker-note[In der Animation läuft ein Punkt von links nach rechts. Die Steigung der Tangente oben links ist der Wert oben rechts: So entsteht f' Stück für Stück. Dasselbe noch einmal mit f' ergibt f'', und mit f'' ergibt f'''. Bei x³ − 3x wird es immer einfacher: Parabel, Gerade, Konstante. Wichtig für später: f'' sagt, wie die Kurve gebogen ist. Wo f'' < 0 ist, biegt sich f nach unten (Hügel), wo f'' > 0 ist, nach oben (Tal). Das brauchen wir bei der Wellengleichung (Krümmung).]
 
-== 4 · Eine Gleichung: gesucht ist eine Zahl
+== 4 · Differentialgleichungen
 
-#slide(composer: (1fr, 1fr))[
-  #image("figures/x_squared_equals_4.svg", width: 100%)
-][
-  #set align(horizon)
-  $ x^2 = 4 $
+#v(1fr)
+«Normale» Gleichung: #h(0.5em) $x^2 - 1 = 0$ #h(2em) Lösung: #h(0.5em) $x = plus.minus 1$
 
-  Gesucht: eine *Zahl* $x$
+#v(1.2em)
+*Differentialgleichung:* Statt $x$ enthält die Gleichung eine unbekannte *Funktion* $f(x)$ und ihre Ableitungen.
 
-  #v(0.3em)
-  → $x = 2$ oder $x = -2$
+#v(0.8em)
+#align(center)[
+  Zum Beispiel #h(0.6em) $f'(x) = 2 f(x)$ #h(1.2em) oder auch #h(0.8em)
+  #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt)[$zeit(h''(t)) = -g$]
 ]
+#v(1fr)
 
-#speaker-note[Das kennen alle aus der Algebra. Wichtig für gleich: Eine Gleichung kann mehrere Lösungen haben.]
+#speaker-note[Bei einer normalen Gleichung ist eine Zahl gesucht, und es kann mehrere Lösungen geben (hier ±1). Bei einer Differentialgleichung ist eine ganze Funktion gesucht. f'(x) = 2f(x) heisst: die Steigung ist überall doppelt so gross wie der Wert, die Funktion wächst proportional zu sich selbst (Zinsen, Bakterien). Unser Beispiel ist das eingerahmte: der Wurf.]
 
-== 4 · Eine Differentialgleichung: gesucht ist eine Funktion
+== 4 · Unser Beispiel: der Wurf
 
 #slide(composer: (1.3fr, 1fr))[
   #image("figures/throws.svg", width: 100%)
 ][
   #set align(horizon)
-  $ zeit(h''(t)) = -9.81 $
+  #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt)[$zeit(h''(t)) = -g$] #h(0.4em) #text(size: 16pt)[$g = 9.81$]
 
+  #v(0.3em)
   #zeit[$h'$ = Geschwindigkeit] \
   #zeit[$h''$ = Beschleunigung]
 
   #v(0.4em)
   Gesucht: eine *Funktion* $h(t)$ \
   → viele Lösungen! \ Man braucht den *Start*.
-
-  #v(0.3em)
   #animation("wurf.html")[Animation: Wurf]
 ]
 
-#speaker-note[Ein Ball wird geworfen, h(t) ist seine Höhe zur Zeit t. Ableitung nach der Zeit: Wie schnell ändert sich die Höhe? Das ist die Geschwindigkeit. Zweite Ableitung: die Beschleunigung. Newton sagt: Die Beschleunigung ist immer −9.81 m/s². Welche Funktion erfüllt das? Alle Wurfparabeln (grau)! Welche es ist, hängt vom Start ab: Höhe und Geschwindigkeit beim Abwurf. Eine Gleichung, in der eine unbekannte Funktion und ihre Ableitungen vorkommen, heisst Differentialgleichung. Optional mündlich: f' = f, «wächst proportional zu sich selbst» (Zinsen, Bakterien).]
+#speaker-note[Ein Ball wird geworfen, h(t) ist seine Höhe zur Zeit t. Ableitung nach der Zeit: Wie schnell ändert sich die Höhe? Das ist die Geschwindigkeit. Zweite Ableitung: die Beschleunigung. Newton sagt: Die Beschleunigung ist immer −g = −9.81 m/s². Welche Funktion erfüllt das? Alle Wurfparabeln (grau)! Welche es ist, hängt vom Start ab: Höhe und Geschwindigkeit beim Abwurf.]
 
 == 5 · Zwei Variablen: die Landkarte
 
