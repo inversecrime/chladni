@@ -151,11 +151,18 @@
   #box(fill: mint.lighten(50%), inset: 0.8em, radius: 8pt)[
     #text(size: 32pt)[$ (partial^2 u) / (partial t^2) = c^2 (partial^2 u) / (partial x^2) $]
   ]
-  #v(0.8em)
-  Die *Wellengleichung* -- in zehn Minuten könnt ihr sie *lesen*.
+  #v(0.4em)
+  Die *Wellengleichung*
+  #v(1.2em)
+  #set text(size: 17pt, fill: dark.lighten(15%))
+  Fast alle Gesetze der Physik sind solche Gleichungen (\"partielle Differentialgleichungen\"): \
+  Licht, Wärme, Strömungen, Quanten, Gravitation, ...
+  #v(0.6em)
+  Ob Navier--Stokes immer eine glatte Lösung hat, weiss niemand: \
+  Darauf ist ein Preis von *1 Million Dollar* ausgesetzt.
 ]
 
-#speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
+#speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen; nach etwa zehn Minuten können die Schüler sie lesen. Trivia: Maxwell-, Wärme-, Navier-Stokes-, Schrödinger- und Einstein-Gleichungen sind alle partielle Differentialgleichungen. Navier-Stokes (3D): eines der sieben Millennium-Probleme des Clay-Instituts (2000), 1 Mio. Dollar. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
 
 // ---------------------------------------------------------------------------------------------
 // Mathe-Teil in sieben Schritten: 1 Funktionen, 2 Ableitung, 3 zweite Ableitung,
@@ -172,17 +179,6 @@
 
 #speaker-note[Links: Zu jeder Uhrzeit t gehört eine Temperatur T(t). Die Variable muss nicht x heissen. Rechts: Zu jedem Punkt (x, y) auf der Karte gehört eine Höhe h(x, y). Das ist eine Funktion von zwei Variablen, ihr Graph ist eine Fläche. Beide Beispiele kommen wieder: Funktionen der Zeit beim Wurf (Schritt 4), die Landschaft bei den partiellen Ableitungen (Schritt 5).]
 
-== Die Steigung einer Geraden
-
-#slide(composer: (1.3fr, 1fr))[
-  #image("figures/line_slope.svg", width: 100%)
-][
-  #set align(horizon)
-  $ "Steigung" = "nach oben" / "nach rechts" $
-]
-
-#speaker-note[Das kennen alle: zwei Punkte nehmen, «nach oben durch nach rechts». Positiv: steigt, negativ: fällt, null: flach. Bei einer Geraden ist die Steigung überall gleich.]
-
 == Die Steigung einer Kurve
 
 #slide(composer: (1.6fr, 1fr))[
@@ -198,6 +194,17 @@
 ]
 
 #speaker-note[Profil einer Bergstrasse: Die Steigung ändert sich von Stelle zu Stelle. An jeder Stelle nimmt man die Tangente, die Gerade, die die Kurve dort berührt, und ihre Steigung. Das Signal «Starke Steigung» kennen alle aus den Alpen: 10 % heisst 10 m nach oben auf 100 m nach rechts.]
+
+== Die Steigung einer Geraden
+
+#slide(composer: (1.3fr, 1fr))[
+  #image("figures/line_slope.svg", width: 100%)
+][
+  #set align(horizon)
+  $ "Steigung" = "nach oben" / "nach rechts" $
+]
+
+#speaker-note[Das kennen alle: zwei Punkte nehmen, «nach oben durch nach rechts». Positiv: steigt, negativ: fällt, null: flach. Bei einer Geraden ist die Steigung überall gleich; bei der Kurve von vorhin ist die Tangente an jeder Stelle so eine Gerade.]
 
 == Die Ableitung
 
