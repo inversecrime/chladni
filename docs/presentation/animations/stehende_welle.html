@@ -23,14 +23,14 @@
   <label>n = <span id="nValue">1</span> <input id="n" type="range" min="1" max="8" step="1" value="1"></label>
   <label><input id="continuous" type="checkbox"> auch Zwischenwerte erlauben</label>
   <label>Tempo <input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.3"></label>
-  <button id="play">Pause</button>
+  <button id="play">Start</button>
 </div>
 <canvas id="c"></canvas>
 <script>
 const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", BLUE = "#1F6F8B", GRAY = "#9AA5AA";
 const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
 const slider = document.getElementById("n"), continuous = document.getElementById("continuous");
-let phase = 0, playing = true, last = null;
+let phase = 0, playing = false, last = null;
 
 function resize() {
   const ratio = window.devicePixelRatio || 1;

@@ -25,7 +25,7 @@
     <select id="mode"><option value="glatt">glatt</option><option value="knick">Knick</option><option value="weier">Weierstrass</option></select>
   </label>
   <label><input id="tangent" type="checkbox"> Tangente zeigen</label>
-  <button id="play">Pause</button>
+  <button id="play">Start</button>
   <button id="restart">Von vorne</button>
 </div>
 <canvas id="c"></canvas>
@@ -41,7 +41,7 @@ function resize() {
 }
 window.addEventListener("resize", resize);
 const X0 = 1, ZMAX = 1000, DURATION = 8, HOLD = 2;
-let logZ = 0, playing = true, last = null, hold = 0;
+let logZ = 0, playing = false, last = null, hold = 0;
 const modeSel = document.getElementById("mode"), tangentBox = document.getElementById("tangent");
 const LOGMAX = Math.log(ZMAX);
 
