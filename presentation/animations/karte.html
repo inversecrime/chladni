@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Funktion von zwei Variablen: eine Landkarte": die Höhe h(x, y) einer kleinen Bergkette (drei Gauss-Hügel).
+     Links die Karte mit Höhenlinien (mit Kompass), rechts zwei Profile durch den Wanderer P: in Richtung Osten und Richtung Norden.
+     Die Steigung im Profil ist die partielle Ableitung ∂h/∂x bzw. ∂h/∂y.
+     Bedienung: Karte anklicken/ziehen (Maus oder Finger) oder Pfeiltasten (Shift = grössere Schritte). Keine Zeitanimation. -->
+<title>Landkarte</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); touch-action: none; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../simulationen.html">← Übersicht</a>
+  <span>Wanderer P verschieben: auf die Karte klicken/ziehen oder Pfeiltasten</span>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", RED_LIGHT = "#E8708A", BLUE = "#1F6F8B", BLUE_LIGHT = "#5FA3BC", GRAY = "#9AA5AA", GREEN = "#3A9A8F";
+const PURPLE = "#7B4FA0", PURPLE_LIGHT = "#B49BCB";   // Richtung Norden (Osten ist blau)
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const SIZE = 10, STEP = 0.2;   // Karte [0,10] x [0,10] (km), Höhenlinien alle 0.2 km
+const HILLS = [[3, 3.2, 1.7, 1.3], [6.6, 6.3, 2.1, 1.5], [7.6, 2.4, 1.1, 1.0], [4.2, 7.6, 0.7, 1.1]];   // x, y, Höhe, Breite
+function hgt(x, y) { let s = 0.05; for (const [a, b, A, w] of HILLS) s += A * Math.exp(-((x - a) ** 2 + (y - b) ** 2) / (2 * w * w)); return s; }
+function grad(x, y) {
+  let gx = 0, gy = 0;
+  for (const [a, b, A, w] of HILLS) { const e = A * Math.exp(-((x - a) ** 2 + (y - b) ** 2) / (2 * w * w)); gx -= e * (x - a) / (w * w); gy -= e * (y - b) / (w * w); }
+  return [gx, gy];
+}
+let HTOP = 0; for (let i = 0; i <= 100; i++) for (let j = 0; j <= 100; j++) HTOP = Math.max(HTOP, hgt(i / 10, j / 10));
+const YMAX = Math.ceil(HTOP * 5) / 5 + 0.2;
+const STOPS = [[0, [128, 170, 120]], [0.3, [176, 186, 124]], [0.55, [196, 170, 120]], [0.78, [160, 124, 92]], [0.92, [205, 195, 185]], [1, [250, 250, 250]]];
+function color(h) {
+  const s = Math.min(1, h / HTOP);
+  for (let i = 1; i < STOPS.length; i++) if (s <= STOPS[i][0]) {
+    const [s0, c0] = STOPS[i - 1], [s1, c1] = STOPS[i], u = (s - s0) / (s1 - s0);
+    return c0.map((v, k) => v + (c1[k] - v) * u);
+  }
+  return STOPS[STOPS.length - 1][1];
+}
+let px0 = 4.5, py0 = 4.8, dragging = false, mapImg = null, mapKey = "";
+
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+function layout() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const S = Math.max(200, Math.min(H - 150, W * 0.44)), mx = 70, my = 50;
+  const rx = mx + S + 60, rw = Math.max(200, W - rx - 30);
+  const ph = (H - 300) / 2;   // Höhe eines Profils
+  return { W, H, S, mx, my, rx, rw, ph, tops: [my + 40, my + 40 + ph + 110] };
+}
+// Karte einmal pro Grösse in ein Offscreen-Canvas rechnen (Farben + Höhenlinien)
+function buildMap(S, ratio) {
+  const n = Math.round(S * ratio), cv = document.createElement("canvas"); cv.width = cv.height = n;
+  const c = cv.getContext("2d"), img = c.createImageData(n, n), lev = new Int32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const h = hgt((i + 0.5) / n * SIZE, (1 - (j + 0.5) / n) * SIZE);
+    lev[j * n + i] = Math.floor(h / STEP);
+    const col = color(h), k = 4 * (j * n + i);
+    img.data[k] = col[0]; img.data[k + 1] = col[1]; img.data[k + 2] = col[2]; img.data[k + 3] = 255;
+  }
+  const w = Math.max(1, Math.round(ratio * 1.2));   // Linienbreite in Pixeln
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const l = lev[j * n + i]; let edge = false, mx_ = l;
+    for (let d = 1; d <= w; d++) for (const [di, dj] of [[d, 0], [0, d], [d, d], [d, -d]]) {
+      const ii = i + di, jj = j + dj;
+      if (ii < n && jj >= 0 && jj < n && lev[jj * n + ii] !== l) { edge = true; mx_ = Math.max(mx_, lev[jj * n + ii]); }
+    }
+    if (edge) { const k = 4 * (j * n + i); const major = mx_ % 5 === 0;   // jede 5. Linie dunkler
+      const f = major ? 0.25 : 0.5; img.data[k] *= f; img.data[k + 1] *= f; img.data[k + 2] *= f; }
+  }
+  c.putImageData(img, 0, 0); return cv;
+}
+// Kompassrose: vier Spitzen, Norden rot, mit den Buchstaben N, O, S, W
+function compass(cx, cy, r) {
+  // schlicht: weisse Scheibe, ein Kreuz, vier Buchstaben (N rot), nichts überlappt
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fill();
+  ctx.strokeStyle = DARK; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(cx, cy - 0.32 * r); ctx.lineTo(cx, cy + 0.32 * r); ctx.moveTo(cx - 0.32 * r, cy); ctx.lineTo(cx + 0.32 * r, cy); ctx.stroke();
+  ctx.font = "bold " + Math.round(0.36 * r) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  [["N", 0, -1, RED], ["O", 1, 0, DARK], ["S", 0, 1, DARK], ["W", -1, 0, DARK]].forEach(([l, dx, dy, c]) => {
+    ctx.fillStyle = c; ctx.fillText(l, cx + dx * r * 0.72, cy + dy * r * 0.72);
+  });
+  ctx.restore();
+}
+// Formelsatz auf dem Canvas: Variablen kursiv in einer Serifenschrift (wie in den Folien), Brüche gestapelt.
+// Ein Ausdruck ist eine Liste von Teilen: "Text" (aufrecht), {i: "f"} (kursiv), {sup: "2"} (hochgestellt), {t: "Wort"} (normale Schrift), {frac: [Zähler, Nenner]}.
+const MATH_FONT = "'Latin Modern Math', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif";
+function mathFont(size, italic) { return (italic ? "italic " : "") + size + "px " + MATH_FONT; }
+function mathWidth(parts, size) {
+  let w = 0;
+  for (const p of parts) {
+    if (typeof p === "object" && p.frac) w += Math.max(mathWidth(p.frac[0], size), mathWidth(p.frac[1], size)) + 0.3 * size;
+    else if (typeof p === "object" && p.sup) { ctx.font = mathFont(0.65 * size, false); w += ctx.measureText(p.sup).width; }
+    else if (typeof p === "object" && p.t !== undefined) { ctx.font = size + "px Inter, system-ui, sans-serif"; w += ctx.measureText(p.t).width; }
+    else { ctx.font = mathFont(size, typeof p !== "string"); w += ctx.measureText(typeof p === "string" ? p : p.i).width; }
+  }
+  return w;
+}
+// Zeichnet den Ausdruck mit der Grundlinie bei y (Bruchstrich auf Höhe der Mathe-Achse); gibt die Breite zurück.
+function math(parts, x, y, size, color, align) {
+  const width = mathWidth(parts, size);
+  if (align === "center") x -= width / 2; else if (align === "right") x -= width;
+  ctx.fillStyle = ctx.strokeStyle = color; ctx.textAlign = "left";
+  for (const p of parts) {
+    if (typeof p === "object" && p.frac) {
+      const fw = Math.max(mathWidth(p.frac[0], size), mathWidth(p.frac[1], size)) + 0.3 * size, axis = y - 0.3 * size;
+      math(p.frac[0], x + fw / 2, axis - 0.2 * size, size, color, "center");
+      math(p.frac[1], x + fw / 2, axis + 0.85 * size, size, color, "center");
+      ctx.lineWidth = Math.max(1.5, size / 18); ctx.beginPath(); ctx.moveTo(x + 0.08 * size, axis); ctx.lineTo(x + fw - 0.08 * size, axis); ctx.stroke();
+      ctx.fillStyle = color; x += fw;
+    } else if (typeof p === "object" && p.sup) {
+      ctx.font = mathFont(0.65 * size, false); ctx.fillText(p.sup, x, y - 0.4 * size); x += ctx.measureText(p.sup).width;
+    } else if (typeof p === "object" && p.t !== undefined) {
+      ctx.font = size + "px Inter, system-ui, sans-serif"; ctx.fillText(p.t, x, y); x += ctx.measureText(p.t).width;
+    } else {
+      const s = typeof p === "string" ? p : p.i;
+      ctx.font = mathFont(size, typeof p !== "string"); ctx.fillText(s, x, y); x += ctx.measureText(s).width;
+    }
+  }
+  return width;
+}
+// Pfeilspitze an der Stelle (x, y), Richtung (dx, dy)
+function head(x, y, dx, dy, color) {
+  const a = Math.atan2(dy, dx), L = 14;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.lineTo(x - L * Math.cos(a - 0.4), y - L * Math.sin(a - 0.4));
+  ctx.lineTo(x - L * Math.cos(a + 0.4), y - L * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+function text(s, x, y, color, size, align, bold) {
+  ctx.font = (bold === false ? "" : "bold ") + size + "px Inter, system-ui, sans-serif"; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.fillText(s, x, y);
+}
+const fmt = v => (v < -0.005 ? "−" : "") + Math.abs(v).toFixed(2);
+
+// Ein Profil: Höhe entlang einer Richtung; kind "x" (Osten, y fest) oder "y" (Norden, x fest)
+function profile(g, top, kind) {
+  const x = g.rx, w = g.rw, h = g.ph, bot = top + h;
+  const east = kind === "x", col = east ? BLUE : PURPLE, colCurve = east ? BLUE_LIGHT : PURPLE_LIGHT;
+  const s0 = east ? px0 : py0, f = s => east ? hgt(s, py0) : hgt(px0, s);
+  const sx = s => x + 60 + s / SIZE * (w - 80), sy = hh => bot - hh / YMAX * h;
+  const slope = east ? grad(px0, py0)[0] : grad(px0, py0)[1];
+  text(east ? "Richtung Osten" : "Richtung Norden", x, top - 14, col, 24);
+  ctx.strokeStyle = GRAY; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 60, top - 4); ctx.lineTo(x + 60, bot); ctx.lineTo(x + w - 20, bot); ctx.stroke();
+  head(x + 60, top - 8, 0, -1, GRAY); head(x + w - 14, bot, 1, 0, GRAY);
+  math([{i: "h"}], x + 38, (top + bot) / 2 + 8, 24, GRAY, "center");
+  math([{i: east ? "x" : "y"}], sx(5), bot + 54, 24, GRAY, "center");
+  for (let t = 0; t <= 10; t += 2) text(t, sx(t), bot + 26, GRAY, 16, "center", false);
+  ctx.save(); ctx.beginPath(); ctx.rect(x + 60, top - 4, w - 80, h + 6); ctx.clip();
+  ctx.beginPath(); for (let i = 0; i <= 200; i++) { const s = SIZE * i / 200; i ? ctx.lineTo(sx(s), sy(f(s))) : ctx.moveTo(sx(s), sy(f(s))); }
+  ctx.strokeStyle = colCurve; ctx.lineWidth = 5; ctx.stroke();
+  // Tangente: Gerade durch (s0, f(s0)) mit Steigung slope, in Datenkoordinaten
+  const ds = 1.6, y0 = f(s0);
+  ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath();
+  ctx.moveTo(sx(s0 - ds), sy(y0 - slope * ds)); ctx.lineTo(sx(s0 + ds), sy(y0 + slope * ds)); ctx.stroke();
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(sx(s0), sy(y0), 9, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
+  math([{frac: [["∂", {i: "h"}], ["∂", {i: east ? "x" : "y"}]]}, " = " + fmt(slope)], x + w - 20, top + 30, 32, col, "right");
+}
+function draw() {
+  const g = layout(), { W, H, S, mx, my } = g, ratio = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, W, H);
+  const key = S + "@" + ratio;
+  if (key !== mapKey) { mapImg = buildMap(S, ratio); mapKey = key; }
+  ctx.drawImage(mapImg, mx, my, S, S);
+  ctx.strokeStyle = DARK; ctx.lineWidth = 2; ctx.strokeRect(mx, my, S, S);
+  text("Karte mit Höhenlinien", mx, my - 14, DARK, 22);
+  compass(mx + S - 58, my + 58, 46);
+  math([{i: "x"}, {t: "  (Osten)"}], mx + S / 2, my + S + 34, 24, DARK, "center");
+  ctx.save(); ctx.translate(mx - 26, my + S / 2); ctx.rotate(-Math.PI / 2);
+  math([{i: "y"}, {t: "  (Norden)"}], 0, 0, 24, DARK, "center"); ctx.restore();
+  const X = mx + px0 / SIZE * S, Y = my + (1 - py0 / SIZE) * S;
+  ctx.save(); ctx.beginPath(); ctx.rect(mx, my, S, S); ctx.clip();
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.moveTo(mx, Y); ctx.lineTo(mx + S, Y); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = PURPLE; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.moveTo(X, my); ctx.lineTo(X, my + S); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(X, Y, 10, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
+  text("P", X + 16, Y - 14, DARK, 24);
+  profile(g, g.tops[0], "x");
+  profile(g, g.tops[1], "y");
+}
+function setFrom(e) {
+  const r = canvas.getBoundingClientRect(), g = layout();
+  px0 = Math.max(0, Math.min(SIZE, (e.clientX - r.left - g.mx) / g.S * SIZE));
+  py0 = Math.max(0, Math.min(SIZE, (1 - (e.clientY - r.top - g.my) / g.S) * SIZE));
+}
+canvas.addEventListener("pointerdown", e => { dragging = true; canvas.setPointerCapture(e.pointerId); setFrom(e); e.preventDefault(); });
+canvas.addEventListener("pointermove", e => { if (dragging) setFrom(e); });
+canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("pointercancel", () => { dragging = false; });
+window.addEventListener("keydown", e => {
+  const d = e.shiftKey ? 0.5 : 0.1;
+  if (e.key === "ArrowLeft") px0 -= d; else if (e.key === "ArrowRight") px0 += d;
+  else if (e.key === "ArrowUp") py0 += d; else if (e.key === "ArrowDown") py0 -= d; else return;
+  px0 = Math.max(0, Math.min(SIZE, px0)); py0 = Math.max(0, Math.min(SIZE, py0)); e.preventDefault();
+});
+function frame() { draw(); requestAnimationFrame(frame); }
+resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

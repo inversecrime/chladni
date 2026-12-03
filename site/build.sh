@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Builds the website into _site/ (site/publish.sh calls it and pushes the result to branch gh-pages). Only the finished pages go online:
+# Builds the website into docs/ (GitHub Pages serves main:/docs). Only the finished pages go there:
 # no sources (.typ, figure scripts, READMEs, tests). The slides are not recompiled: run
-# `typst compile slides.typ` in docs/presentation/ before pushing.
-# Local preview:  bash site/build.sh && python3 -m http.server -d _site 8000
+# `typst compile slides.typ` in presentation/ first. Then commit docs/ and push.
+# Local preview: serve docs/ with any static web server.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-rm -rf _site
-cp -r site _site
-rm _site/build.sh _site/publish.sh
+rm -rf docs
+cp -r site docs
+rm docs/build.sh
+touch docs/.nojekyll
 
-mkdir -p _site/simulationen _site/spiel
-cp docs/presentation/animations/*.html _site/simulationen/
-cp docs/index.html docs/simulation.js docs/solver.js _site/spiel/
-cp docs/presentation/slides.pdf _site/wellen-und-chladni-figuren.pdf
-cp docs/presentation/figures/chladni_gallery.png _site/
+mkdir -p docs/simulationen docs/spiel
+cp presentation/animations/*.html docs/simulationen/
+cp js/index.html js/simulation.js js/solver.js docs/spiel/
+cp presentation/slides.pdf docs/wellen-und-chladni-figuren.pdf
+cp presentation/figures/chladni_gallery.png docs/
 
-echo "Website built in _site/"
+echo "Website built in docs/"

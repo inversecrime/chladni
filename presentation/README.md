@@ -10,7 +10,7 @@ Chladni figures, followed by the hands-on experiment with the speakers. Based on
 repo [MauroMorini/chladni-plate-simulation](https://github.com/MauroMorini/chladni-plate-simulation)
 (`presentation/`, commit 739b351), reworked for students who mostly do not know derivatives yet.
 
-Online: website https://inversecrime.github.io/chladni/ (built from site/ and published to branch gh-pages by site/publish.sh; only the finished pages go online), animations for the classroom
+Online: website https://inversecrime.github.io/chladni/ (built from site/ into docs/ by site/build.sh; only the finished pages go online), animations for the classroom
 https://inversecrime.github.io/chladni/simulationen.html (open them there in the browser; the PDF only links to them).
 
 ```

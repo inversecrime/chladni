@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Höhere Ableitungen": vier Felder (oben links f, oben rechts f′, unten links f″, unten rechts f‴).
+     In drei Schritten: Ein Punkt läuft von links nach rechts, die Tangente an f zeichnet f′ (Schritt 1),
+     die Tangente an f′ zeichnet f″ (Schritt 2), die Tangente an f″ zeichnet f‴ (Schritt 3).
+     Tasten: Leertaste = Start/Pause, Enter oder N = nächster Schritt, R = Neustart, Pfeil links/rechts = Punkt verschieben. -->
+<title>Höhere Ableitungen</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  select { font: inherit; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../simulationen.html">← Übersicht</a>
+  <label>Funktion <select id="fsel"><option value="kubisch">x³ − 3x</option><option value="welle">Welle</option></select></label>
+  <label>Tempo <input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.3"></label>
+  <button id="restart">Neustart</button>
+  <button id="play">Start</button>
+  <button id="next">Nächster Schritt →</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", BLUE = "#1F6F8B", BLUE_LIGHT = "#5FA3BC", GRAY = "#9AA5AA";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+function line(xa, ya, xb, yb, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); }
+// Formelsatz auf dem Canvas: Variablen kursiv in einer Serifenschrift (wie in den Folien), Brüche gestapelt.
+// Ein Ausdruck ist eine Liste von Teilen: "Text" (aufrecht), {i: "f"} (kursiv), {sup: "2"} (hochgestellt), {frac: [Zähler, Nenner]}.
+const MATH_FONT = "'Latin Modern Math', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif";
+function mathFont(size, italic) { return (italic ? "italic " : "") + size + "px " + MATH_FONT; }
+function mathWidth(parts, size) {
+  let w = 0;
+  for (const p of parts) {
+    if (typeof p === "object" && p.frac) w += Math.max(mathWidth(p.frac[0], size), mathWidth(p.frac[1], size)) + 0.3 * size;
+    else if (typeof p === "object" && p.sup) { ctx.font = mathFont(0.65 * size, false); w += ctx.measureText(p.sup).width; }
+    else { ctx.font = mathFont(size, typeof p !== "string"); w += ctx.measureText(typeof p === "string" ? p : p.i).width; }
+  }
+  return w;
+}
+// Zeichnet den Ausdruck mit der Grundlinie bei y (Bruchstrich auf Höhe der Mathe-Achse); gibt die Breite zurück.
+function math(parts, x, y, size, color, align) {
+  const width = mathWidth(parts, size);
+  if (align === "center") x -= width / 2; else if (align === "right") x -= width;
+  ctx.fillStyle = ctx.strokeStyle = color; ctx.textAlign = "left";
+  for (const p of parts) {
+    if (typeof p === "object" && p.frac) {
+      const fw = Math.max(mathWidth(p.frac[0], size), mathWidth(p.frac[1], size)) + 0.3 * size, axis = y - 0.3 * size;
+      math(p.frac[0], x + fw / 2, axis - 0.2 * size, size, color, "center");
+      math(p.frac[1], x + fw / 2, axis + 0.85 * size, size, color, "center");
+      ctx.lineWidth = Math.max(1.5, size / 18); ctx.beginPath(); ctx.moveTo(x + 0.08 * size, axis); ctx.lineTo(x + fw - 0.08 * size, axis); ctx.stroke();
+      ctx.fillStyle = color; x += fw;
+    } else if (typeof p === "object" && p.sup) {
+      ctx.font = mathFont(0.65 * size, false); ctx.fillText(p.sup, x, y - 0.4 * size); x += ctx.measureText(p.sup).width;
+    } else {
+      const s = typeof p === "string" ? p : p.i;
+      ctx.font = mathFont(size, typeof p !== "string"); ctx.fillText(s, x, y); x += ctx.measureText(s).width;
+    }
+  }
+  return width;
+}
+// Achse mit Pfeilspitze am Ende
+function arrowAxis(xa, ya, xb, yb, color) {
+  line(xa, ya, xb, yb, color, 2.5);
+  const a = Math.atan2(yb - ya, xb - xa), s = 14;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(xb, yb);
+  ctx.lineTo(xb - s * Math.cos(a - 0.4), yb - s * Math.sin(a - 0.4));
+  ctx.lineTo(xb - s * Math.cos(a + 0.4), yb - s * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+}
+
+// Funktionen mit ihren ersten drei Ableitungen (exakt)
+const FUNS = {
+  kubisch: { xmin: -2.2, xmax: 2.2, d: [x => (x ** 3 - 3 * x) / 3, x => x * x - 1, x => 2 * x, x => 2] },
+  welle: { xmin: 0, xmax: 2 * Math.PI, d: [x => Math.sin(x) + 0.3 * Math.sin(2 * x), x => Math.cos(x) + 0.6 * Math.cos(2 * x),
+                                           x => -Math.sin(x) - 1.2 * Math.sin(2 * x), x => -Math.cos(x) - 2.4 * Math.cos(2 * x)] },
+};
+// Titel der vier Felder
+const TITLES = [
+  [{i: "f"}, "(", {i: "x"}, ")"],
+  [{frac: [["d", {i: "f"}], ["d", {i: "x"}]]}, " = ", {i: "f"}, " ′(", {i: "x"}, ")"],
+  [{frac: [["d", {sup: "2"}, {i: "f"}], ["d", {i: "x"}, {sup: "2"}]]}, " = ", {i: "f"}, " ″(", {i: "x"}, ")"],
+  [{frac: [["d", {sup: "3"}, {i: "f"}], ["d", {i: "x"}, {sup: "3"}]]}, " = ", {i: "f"}, " ‴(", {i: "x"}, ")"],
+];
+// Schritt 1: Tangente an f zeichnet f′. Schritt 2: Tangente an f′ zeichnet f″. Schritt 3: f″ → f‴.
+let fun = FUNS.kubisch, step = 1, s = 0, playing = false, last = null;   // s in [0, 1]: Position des Punkts
+
+function range(k) {   // y-Bereich des Felds k, mit etwas Rand
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i <= 200; i++) { const v = fun.d[k](fun.xmin + (fun.xmax - fun.xmin) * i / 200); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+  const pad = 0.15 * (hi - lo); return [lo - pad, hi + pad];
+}
+
+function panel(k) {
+  const W = canvas.clientWidth, H = canvas.clientHeight, col = k % 2, row = Math.floor(k / 2);
+  const w = W / 2, h = H / 2, L = col * w + 70, R = (col + 1) * w - 40, T = row * h + 90, B = (row + 1) * h - 50;
+  const [lo, hi] = range(k);
+  return { L, R, T, B, lo, hi,
+    px: x => L + (x - fun.xmin) / (fun.xmax - fun.xmin) * (R - L),
+    py: y => B - (y - lo) / (hi - lo) * (B - T) };
+}
+
+function curve(p, k, xEnd, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();
+  const n = Math.max(1, Math.round(300 * (xEnd - fun.xmin) / (fun.xmax - fun.xmin)));
+  for (let i = 0; i <= n; i++) { const xx = fun.xmin + (xEnd - fun.xmin) * i / n; i ? ctx.lineTo(p.px(xx), p.py(fun.d[k](xx))) : ctx.moveTo(p.px(xx), p.py(fun.d[k](xx))); }
+  ctx.stroke();
+}
+
+function draw() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  ctx.clearRect(0, 0, W, H);
+  const x = fun.xmin + s * (fun.xmax - fun.xmin);
+  const source = step - 1, target = step;   // Tangente an Feld source zeichnet Feld target
+  for (let k = 0; k < 4; k++) {
+    const p = panel(k), y0 = p.py(0), active = k <= target, color = active ? DARK : "#D5DADC";
+    arrowAxis(p.L, y0, p.R + 20, y0, color); arrowAxis(p.L, p.B, p.L, p.T - 25, color);
+    math([{i: "x"}], (p.L + p.R) / 2, p.B + 26, 22, color, "center");
+    math(TITLES[k], (p.L + p.R) / 2, p.T - 30, 26, active ? BLUE : "#C9D3D7", "center");
+    if (!active) continue;
+    ctx.save(); ctx.beginPath(); ctx.rect(p.L, p.T - 10, p.R - p.L + 10, p.B - p.T + 20); ctx.clip();
+    curve(p, k, k < target ? fun.xmax : x, BLUE);   // fertige Felder ganz, das aktuelle bis zum Punkt
+    if (k === source) {
+      const v = fun.d[k](x), m = fun.d[k + 1](x), half = 0.18 * (fun.xmax - fun.xmin);
+      line(p.px(x - half), p.py(v - m * half), p.px(x + half), p.py(v + m * half), DARK, 3);
+    }
+    ctx.restore();
+    if (k === source || k === target) dot(p.px(x), p.py(fun.d[k](x)), 8, DARK);
+  }
+}
+
+function setButtons() {
+  document.getElementById("play").textContent = playing ? "Pause" : (s > 0 && s < 1 ? "Weiter" : "Start");
+  document.getElementById("next").disabled = step >= 3;
+}
+function frame(now) {
+  if (last !== null && playing) {
+    s += (now - last) / 1000 * parseFloat(document.getElementById("speed").value) / 4;
+    if (s >= 1) { s = 1; playing = false; setButtons(); }   // ein Schritt läuft einmal durch und bleibt stehen
+  }
+  last = now; draw(); requestAnimationFrame(frame);
+}
+function togglePlay() { if (s >= 1) s = 0; playing = !playing; setButtons(); }
+function nextStep() { if (step < 3) { step += 1; s = 0; playing = false; setButtons(); } }
+function restart() { step = 1; s = 0; playing = false; setButtons(); }
+document.getElementById("play").onclick = e => { togglePlay(); e.target.blur(); };
+document.getElementById("next").onclick = e => { nextStep(); e.target.blur(); };
+document.getElementById("restart").onclick = e => { restart(); e.target.blur(); };
+document.getElementById("fsel").onchange = e => { fun = FUNS[e.target.value]; restart(); e.target.blur(); };
+window.addEventListener("keydown", e => {
+  if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "Enter" || e.key === "n" || e.key === "N") { nextStep(); e.preventDefault(); }
+  else if (e.key === "r" || e.key === "R") restart();
+  else if (e.key === "ArrowLeft") { s = Math.max(0, s - 0.02); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { s = Math.min(1, s + 0.02); e.preventDefault(); }
+});
+resize();
+setButtons();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

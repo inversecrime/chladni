@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Der Wurf": ein Ball fliegt senkrecht hoch und fällt wieder herunter (links).
+     Rechts füllen sich während des Wurfs drei Graphen: Höhe h(t), Geschwindigkeit h′(t) und Beschleunigung h″(t) = −9.81.
+     Die Regler wählen den Start (Höhe h(0), Geschwindigkeit h′(0)); die Gleichung h″(t) = −g bleibt immer dieselbe.
+     Tasten: Leertaste = Start/Pause, R = Neustart. -->
+<title>Wurf</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  .val { font-weight: bold; min-width: 3.2em; display: inline-block; text-align: right; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../simulationen.html">← Übersicht</a>
+  <label>Starthöhe <input id="h0" type="range" min="0" max="15" step="1" value="2"><span class="val" id="h0v"></span> m</label>
+  <label>Startgeschwindigkeit <input id="v0" type="range" min="0" max="20" step="1" value="18"><span class="val" id="v0v"></span> m/s</label>
+  <button id="play">Start</button>
+  <button id="reset">Neustart</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", RED = "#D20537", RED_LIGHT = "#E8708A", GRAY = "#9AA5AA";
+const G = 9.81, TMAX = 5, HMAX = 40, VMAX = 28;
+const MATH_FONT = "'Latin Modern Math', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const h0In = document.getElementById("h0"), v0In = document.getElementById("v0");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+const fmt = v => (v < -0.05 ? "−" : "") + Math.abs(v).toFixed(1);
+const start = () => [parseFloat(h0In.value), parseFloat(v0In.value)];
+const hOf = t => { const [h0, v0] = start(); return h0 + v0 * t - G / 2 * t * t; };
+const vOf = t => start()[1] - G * t;
+const tEnd = () => { const [h0, v0] = start(); return (v0 + Math.sqrt(v0 * v0 + 2 * G * h0)) / G; };
+let tau = 0, playing = false, last = null;
+
+// Pfeil von (x0, y0) nach (x1, y1) mit gefüllter Spitze
+function arrow(x0, y0, x1, y1, color, width) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 4) return;
+  const head = Math.min(16, len * 0.6), a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - head * 0.8 * Math.cos(a), y1 - head * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(a - 0.4), y1 - head * Math.sin(a - 0.4));
+  ctx.lineTo(x1 - head * Math.cos(a + 0.4), y1 - head * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+// Beschriftung zentriert über dem Graphen: Wort (Inter), Formel (kursiv, Serifen), Wert, z.B. "Höhe h(t) = 15.6 m"
+function label(parts, cx, y) {
+  const fonts = parts.map(([kind, , size]) => kind === "math" ? "italic " + Math.round(size * 1.15) + "px " + MATH_FONT : "bold " + size + "px Inter, system-ui, sans-serif");
+  let w = 0;
+  parts.forEach(([, str], i) => { ctx.font = fonts[i]; w += ctx.measureText(str).width; });
+  let x = cx - w / 2;
+  ctx.textAlign = "left";
+  parts.forEach(([, str, , color], i) => { ctx.font = fonts[i]; ctx.fillStyle = color; ctx.fillText(str, x, y); x += ctx.measureText(str).width; });
+}
+function layout() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const towerW = Math.min(260, W * 0.22);
+  const gx = towerW + 130, gw = W - gx - 60;           // Graphen rechts
+  const top = 50, gap = 80, gh = (H - top - 40 - 2 * gap) / 3;
+  return { W, H, towerW, gx, gw, gh, tops: [0, 1, 2].map(k => top + k * (gh + gap)) };
+}
+// ein Graph: Achsen mit Pfeilspitzen, t an der Zeitachse, Kurve bis zur aktuellen Zeit, Punkt
+function graph(g, top, ymin, ymax, f, color, word, formula, value) {
+  const { gx, gw, gh } = g;
+  const px = t => gx + t / TMAX * gw, py = y => top + gh - (y - ymin) / (ymax - ymin) * gh;
+  label([["text", word + "  ", 22, color], ["math", formula, 22, color], ["text", "  =  " + value, 22, color]], gx + gw / 2, top - 14);
+  arrow(gx, top + gh, gx, top - 2, GRAY, 2);
+  arrow(gx, py(0), gx + gw + 18, py(0), GRAY, 2);
+  ctx.font = "italic 24px " + MATH_FONT; ctx.fillStyle = RED; ctx.textAlign = "center";
+  ctx.fillText("t", gx + gw / 2, top + gh + 24);
+  const te = Math.min(tau, tEnd());
+  ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();
+  for (let i = 0; i <= 200; i++) { const t = te * i / 200; i ? ctx.lineTo(px(t), py(f(t))) : ctx.moveTo(px(t), py(f(t))); }
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(px(te), py(f(te)), 8, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill();
+}
+function draw() {
+  const g = layout(), { W, H, towerW, tops } = g;
+  ctx.clearRect(0, 0, W, H);
+  const t = Math.min(tau, tEnd()), h = hOf(t), v = vOf(t);
+
+  // links: der Ball fliegt nur hoch und runter
+  const cx = 40 + towerW / 2, groundY = H - 60, skyY = 50, pxPerM = (groundY - skyY) / HMAX;
+  const by = groundY - h * pxPerM - 16;
+  ctx.fillStyle = "#EAEBEC"; ctx.fillRect(20, groundY, towerW + 40, 14);
+  ctx.strokeStyle = GRAY; ctx.lineWidth = 1; ctx.font = "16px Inter, system-ui, sans-serif"; ctx.fillStyle = GRAY; ctx.textAlign = "left";
+  for (let m = 0; m <= HMAX; m += 10) {
+    const y = groundY - m * pxPerM;
+    ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(32, y); ctx.stroke(); ctx.fillText(m + " m", 38, y + 5);
+  }
+  // Pfeile am Ball: Geschwindigkeit (hell, rechts) und Beschleunigung (dunkel, links, immer nach unten)
+  const k = 6;   // Pixel pro m/s bzw. m/s²
+  arrow(cx + 28, by, cx + 28, by - v * k, RED_LIGHT, 5);
+  arrow(cx - 28, by, cx - 28, by + G * k, RED, 5);
+  ctx.beginPath(); ctx.arc(cx, by, 16, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill();
+  ctx.font = "bold 22px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = RED;
+  ctx.fillText("t = " + t.toFixed(1) + " s", cx, H - 16);
+
+  // rechts: drei Graphen, die sich mit der Zeit füllen
+  graph(g, tops[0], 0, HMAX, hOf, DARK, "Höhe", "h(t)", fmt(h) + " m");
+  graph(g, tops[1], -VMAX, VMAX, vOf, RED_LIGHT, "Geschwindigkeit", "h′(t)", fmt(v) + " m/s");
+  graph(g, tops[2], -12, 3, () => -G, RED, "Beschleunigung", "h″(t)", "−9.8 m/s²");
+}
+function frame(now) {
+  if (last !== null && playing) {
+    tau += (now - last) / 1000;
+    if (tau >= tEnd()) { tau = tEnd(); playing = false; document.getElementById("play").textContent = "Start"; }
+  }
+  last = now; draw(); requestAnimationFrame(frame);
+}
+function labels() {
+  document.getElementById("h0v").textContent = fmt(parseFloat(h0In.value));
+  document.getElementById("v0v").textContent = fmt(parseFloat(v0In.value));
+}
+function reset() { tau = 0; playing = false; document.getElementById("play").textContent = "Start"; }
+h0In.oninput = v0In.oninput = () => { labels(); reset(); };
+function togglePlay() {
+  if (!playing && tau >= tEnd()) tau = 0;   // nach der Landung von vorn
+  playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Weiter";
+}
+document.getElementById("play").onclick = togglePlay;
+document.getElementById("reset").onclick = reset;
+window.addEventListener("keydown", e => {
+  if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  if (e.key === "r" || e.key === "R") reset();
+});
+tau = parseFloat(new URLSearchParams(location.search).get("t")) || 0;   // ?t=1.5 zeigt einen Zeitpunkt (zum Testen)
+labels(); resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Eine Welle wandert": Ein Puls oder eine Sinuswelle wandert von links nach rechts (und kommt links wieder herein).
+     Jedes Teilchen (blau) bewegt sich nur senkrecht auf und ab; ein Teilchen ist rot hervorgehoben.
+     Tasten: Leertaste = Pause/Weiter, Pfeil rechts/links = Tempo schneller/langsamer. -->
+<title>Eine Welle wandert</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  select { font: inherit; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../simulationen.html">← Übersicht</a>
+  <label>Form
+    <select id="shape"><option value="puls">Puls</option><option value="sinus">Sinus</option></select>
+  </label>
+  <label>Tempo <input id="speed" type="range" min="0.05" max="1" step="0.05" value="0.3"></label>
+  <button id="play">Start</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", BLUE = "#1F6F8B", GRAY = "#9AA5AA";
+const RED_LIGHT = "#E8708A";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+const N = 40, HILITE = 14;
+let pos = 0.1, playing = false, last = null;   // pos = Verschiebung der Form in Einheiten der Laenge (0..1)
+const shapeSel = document.getElementById("shape"), speed = document.getElementById("speed");
+
+function wrap(d) { return d - Math.round(d); }   // periodisch in [-0.5, 0.5]
+function shape(s) {   // s in [0,1) Ort, Rueckgabe in [-1,1]
+  const d = wrap(s - pos);
+  if (shapeSel.value === "sinus") return Math.sin(2 * Math.PI * 2 * (s - pos));
+  return Math.exp(-d * d / (2 * 0.05 * 0.05));
+}
+
+function draw() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  ctx.clearRect(0, 0, W, H);
+  const x0 = 70, x1 = W - 70, base = H * 0.6, amp = Math.min(H * 0.32, 260);
+  const px = s => x0 + s * (x1 - x0);
+
+  ctx.strokeStyle = GRAY; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(x0 - 30, base); ctx.lineTo(x1 + 30, base); ctx.stroke(); ctx.setLineDash([]);
+
+  // Spur des markierten Teilchens
+  const sh = HILITE / (N - 1);
+  ctx.strokeStyle = RED_LIGHT; ctx.lineWidth = 3; ctx.setLineDash([3, 7]);
+  ctx.beginPath(); ctx.moveTo(px(sh), base - amp * 1.15); ctx.lineTo(px(sh), base + amp * 1.15); ctx.stroke(); ctx.setLineDash([]);
+
+  // Form als hellgraue Linie
+  ctx.strokeStyle = "#D5DADC"; ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (let i = 0; i <= 500; i++) {
+    const s = i / 500, y = base - amp * shape(s);
+    i ? ctx.lineTo(px(s), y) : ctx.moveTo(px(s), y);
+  }
+  ctx.stroke();
+
+  // Teilchen
+  for (let i = 0; i < N; i++) {
+    const s = i / (N - 1), y = base - amp * shape(s);
+    ctx.fillStyle = i === HILITE ? RED : BLUE;
+    ctx.beginPath(); ctx.arc(px(s), y, i === HILITE ? 13 : 8, 0, 2 * Math.PI); ctx.fill();
+  }
+
+  ctx.fillStyle = DARK; ctx.textAlign = "center"; ctx.font = "24px Inter, sans-serif";
+  ctx.fillText("Die Form wandert – die Teilchen bewegen sich nur auf und ab.", W / 2, 44);
+}
+
+function frame(now) {
+  if (last !== null && playing) pos = (pos + Math.min(0.1, (now - last) / 1000) * parseFloat(speed.value) * 0.5) % 1;
+  last = now;
+  draw();
+  requestAnimationFrame(frame);
+}
+function togglePlay() { playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Weiter"; }
+document.getElementById("play").onclick = togglePlay;
+window.addEventListener("keydown", e => {
+  if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "ArrowRight") { speed.value = Math.min(1, parseFloat(speed.value) + 0.05); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { speed.value = Math.max(0.05, parseFloat(speed.value) - 0.05); e.preventDefault(); }
+});
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

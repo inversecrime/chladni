@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Hineinzoomen": Wir zoomen exponentiell (1× bis 1000×) in eine Kurve hinein, beide Achsen gleich stark,
+     damit Steigungen erhalten bleiben. Glatte Kurve: wird gerade (differenzierbar), die Tangente passt.
+     "Knick": bleibt bei jedem Zoom ein Knick. "Weierstrass": bleibt bei jedem Zoom rau.
+     Tasten: Leertaste = Pause/Weiter, R = Zoom neu starten, Pfeil rechts/links = manuell hinein/heraus zoomen. -->
+<title>Hineinzoomen</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  select { font: inherit; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../simulationen.html">← Übersicht</a>
+  <label>Kurve
+    <select id="mode"><option value="glatt">glatt</option><option value="knick">Knick</option><option value="weier">Weierstrass</option></select>
+  </label>
+  <label><input id="tangent" type="checkbox"> Tangente zeigen</label>
+  <button id="play">Start</button>
+  <button id="restart">Von vorne</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", BLUE = "#1F6F8B", GRAY = "#9AA5AA";
+const RED_LIGHT = "#E8708A";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+const X0 = 1, ZMAX = 1000, DURATION = 8, HOLD = 2;
+let logZ = 0, playing = false, last = null, hold = 0;
+const modeSel = document.getElementById("mode"), tangentBox = document.getElementById("tangent");
+const LOGMAX = Math.log(ZMAX);
+
+const f = {
+  glatt: x => 1.5 + Math.sin(x) + 0.15 * x,
+  knick: x => Math.abs(x - X0) + 1.5,
+};
+const slope = { glatt: Math.cos(X0) + 0.15, knick: null, weier: null };
+// Weierstrass relativ zum Punkt: W(x) - W(x0); genug Terme fuer die aktuelle Aufloesung
+function weier(x, z) {
+  const K = Math.min(30, Math.ceil(Math.log(z * 400) / Math.log(3)) + 4);
+  let s = 0;
+  for (let k = 0; k <= K; k++) {
+    const b = Math.pow(3, k);
+    s += Math.pow(0.5, k) * (Math.cos(b * Math.PI * x) - Math.cos(b * Math.PI * X0));
+  }
+  return s;
+}
+function value(x, z) {
+  const m = modeSel.value;
+  if (m === "weier") return 1.5 + weier(x, z);
+  return f[m](x);
+}
+function y0(z) { return modeSel.value === "weier" ? 1.5 : f[modeSel.value](X0); }
+
+function draw() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  ctx.clearRect(0, 0, W, H);
+  const z = Math.exp(logZ), cx = W / 2, cy = H / 2 + 20;
+  const pxPerUnit = Math.min(W, H) * 0.12 * z;   // gleicher Massstab in x und y
+  const px = x => cx + (x - X0) * pxPerUnit;
+  const py = (u, base) => cy - (u - base) * pxPerUnit;
+  const base = y0(z);
+  const xa = X0 - cx / pxPerUnit, xb = X0 + cx / pxPerUnit;
+
+  // Kurve
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 5; ctx.lineJoin = "round";
+  ctx.beginPath();
+  const N = 1200;
+  for (let i = 0; i <= N; i++) {
+    const x = xa + (xb - xa) * i / N, y = py(value(x, z), base);
+    i ? ctx.lineTo(px(x), y) : ctx.moveTo(px(x), y);
+  }
+  ctx.stroke();
+
+  // Tangente (nur bei glatter Kurve gibt es eine)
+  const m = modeSel.value;
+  if (tangentBox.checked) {
+    if (m === "glatt") {
+      const s = slope.glatt;
+      ctx.strokeStyle = DARK; ctx.lineWidth = 3; ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.moveTo(0, cy + s * cx); ctx.lineTo(W, cy - s * cx); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = DARK; ctx.font = "bold 28px Inter, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("Steigung: " + s.toFixed(2), 30, H - 40);
+    } else {
+      ctx.fillStyle = RED; ctx.font = "bold 28px Inter, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText("Keine Tangente: keine eindeutige Steigung", 30, H - 40);
+    }
+  }
+  // Punkt
+  ctx.fillStyle = DARK; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 2 * Math.PI); ctx.fill();
+
+  ctx.fillStyle = DARK; ctx.textAlign = "left"; ctx.font = "bold 30px Inter, sans-serif";
+  ctx.fillText("Zoom: " + (z < 10 ? z.toFixed(1) : Math.round(z)) + "×", 30, 50);
+  ctx.font = "22px Inter, sans-serif"; ctx.textAlign = "right";
+  const msg = { glatt: "glatt: wird beim Hineinzoomen gerade", knick: "Knick: bleibt ein Knick", weier: "Weierstrass: bleibt rau" }[m];
+  ctx.fillText(msg, W - 30, 50);
+}
+
+function frame(now) {
+  if (last !== null && playing) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    if (logZ >= LOGMAX) { hold += dt; if (hold > HOLD) { logZ = 0; hold = 0; } }
+    else logZ = Math.min(LOGMAX, logZ + dt * LOGMAX / DURATION);
+  }
+  last = now;
+  draw();
+  requestAnimationFrame(frame);
+}
+function togglePlay() { playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Weiter"; }
+function restart() { logZ = 0; hold = 0; }
+document.getElementById("play").onclick = togglePlay;
+document.getElementById("restart").onclick = restart;
+modeSel.onchange = restart;
+window.addEventListener("keydown", e => {
+  if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "r" || e.key === "R") restart();
+  else if (e.key === "ArrowRight") { logZ = Math.min(LOGMAX, logZ + 0.15); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { logZ = Math.max(0, logZ - 0.15); e.preventDefault(); }
+});
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
