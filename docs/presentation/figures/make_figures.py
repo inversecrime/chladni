@@ -293,20 +293,13 @@ def x_squared():
 
 
 def higher_derivatives():
-    """f(x) = (x^3 - 3x)/3 and its first three derivatives in a 2x2 grid, tangents at one point."""
+    """f(x) = (x^3 - 3x)/3 and its first three derivatives in a 2x2 grid (the tangents are in the animation)."""
     x = np.linspace(-2.2, 2.2, 300)
     funcs = [lambda x: (x**3 - 3 * x) / 3, lambda x: x**2 - 1, lambda x: 2 * x, lambda x: 2 + 0 * x]
     titles = ["$f(x)$", r"$f\,'(x) = \dfrac{df}{dx}$", r"$f\,''(x) = \dfrac{d^2f}{dx^2}$", r"$f\,'''(x)$"]
-    x0 = 0.9
     fig, axes = plt.subplots(2, 2, figsize=(9, 5.4), layout="constrained")
     for k, ax in enumerate(axes.flat):
         ax.plot(x, funcs[k](x), color=BLUE, lw=4)
-        if k < 3:
-            slope = funcs[k + 1](x0)
-            line = np.array([x0 - 0.8, x0 + 0.8])
-            ax.plot(line, funcs[k](x0) + slope * (line - x0), color=DARK, lw=2)
-        ax.plot([x0], [funcs[k](x0)], "o", color=DARK, ms=11, zorder=5)
-        ax.axhline(0, color=GRAY, lw=0.8)
         ax.set_title(titles[k], fontsize=26, color=BLUE)
         ax.set_xticks([])
         ax.set_yticks([])
