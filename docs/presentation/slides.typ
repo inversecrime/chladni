@@ -398,9 +398,9 @@
     align: horizon,
     fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
     [*Formel*], [*Bedeutung*],
-    [$T(zeit(t))$, #h(0.6em) $h(ort(x), ort(y))$], [Funktionen],
-    [$display(ort((d f) / (d x))) = ort(f'(x))$], [Ableitung, #ort[Steigung der Tangente]],
-    [$display(ort((d^2 f) / (d x^2))) = ort(f''(x))$], [zweite Ableitung],
+    [$T(zeit(t))$, #h(0.6em) $h(ort(x), ort(y))$], [Funktionen von der #zeit[Zeit $t$] oder vom #ort[Ort $x, y$]],
+    [$display((d f) / (d x)) = f'(x)$], [Ableitung, Steigung der Tangente],
+    [$display((d^2 f) / (d x^2)) = f''(x)$], [zweite Ableitung],
     [$display(zeit((partial^2 u) / (partial t^2)))$], zeit[Beschleunigung],
     [$display(ort((partial^2 u) / (partial x^2)))$], ort[Krümmung],
   )
