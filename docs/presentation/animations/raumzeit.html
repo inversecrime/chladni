@@ -123,11 +123,19 @@ function tangent(box, s, value, slope, sMax, stroke, label) {
   ctx.fillText(`${label} = ${slope.toFixed(2)}`, box.x + box.w, box.y + 14);
 }
 
+// Pfeilspitze an der Stelle (x, y), Richtung (dx, dy)
+function head(x, y, dx, dy, color) {
+  const a = Math.atan2(dy, dx), L = 12;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.lineTo(x - L * Math.cos(a - 0.4), y - L * Math.sin(a - 0.4));
+  ctx.lineTo(x - L * Math.cos(a + 0.4), y - L * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
 function axes(box, title, xlabel) {
   ctx.strokeStyle = GRAY; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(box.x, box.y + box.h / 2); ctx.lineTo(box.x + box.w, box.y + box.h / 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(box.x, box.y + box.h / 2); ctx.lineTo(box.x + box.w, box.y + box.h / 2); ctx.stroke(); head(box.x + box.w + 8, box.y + box.h / 2, 1, 0, GRAY);
   ctx.strokeStyle = DARK;
-  ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.stroke(); head(box.x, box.y - 8, 0, -1, DARK);
   ctx.fillStyle = DARK; ctx.font = "18px Inter, sans-serif"; ctx.textAlign = "left";
   ctx.fillText(title, box.x, box.y - 16);
   ctx.font = "14px Inter, sans-serif"; ctx.textAlign = "right";

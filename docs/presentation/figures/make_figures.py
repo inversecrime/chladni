@@ -24,6 +24,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.transforms import blended_transform_factory
 
 HERE = Path(__file__).parent
 SIMULATION = HERE.parent.parent / "cpp" / "build" / "output"
@@ -57,7 +58,20 @@ plt.rcParams.update(
 )
 
 
+def axis_arrows(fig):
+    """Arrow heads at the ends of the visible left and bottom spines (not on maps, images or 3D axes)."""
+    for ax in fig.axes:
+        if not ax.axison or ax.images or hasattr(ax, "zaxis"):
+            continue
+        style = dict(color=DARK, markersize=9, clip_on=False, zorder=5)
+        if ax.spines["bottom"].get_visible():
+            ax.plot(1, 0, ">", transform=blended_transform_factory(ax.transAxes, ax.spines["bottom"].get_spine_transform()), **style)
+        if ax.spines["left"].get_visible():
+            ax.plot(0, 1, "^", transform=blended_transform_factory(ax.spines["left"].get_spine_transform(), ax.transAxes), **style)
+
+
 def save(fig, name):
+    axis_arrows(fig)
     fig.savefig(HERE / name, bbox_inches="tight")
     plt.close(fig)
     print(f"saved figures/{name}")
@@ -312,7 +326,8 @@ def higher_derivatives():
         lo, hi = funcs[k](x).min(), funcs[k](x).max()
         pad = 0.2 * max(hi - lo, 2)
         ax.set_ylim(min(lo, 0) - pad, max(hi, 0) + pad)
-    fig.savefig(HERE / "higher_derivatives.svg", bbox_inches="tight", pad_inches=0.3)  # extra pad: the tight box cuts the top of \dfrac
+    axis_arrows(fig)
+    fig.savefig(HERE / "higher_derivatives.svg", bbox_inches="tight", pad_inches=0.15)  # extra pad: the tight box cuts the top of \dfrac
     plt.close(fig)
 
 

@@ -132,7 +132,14 @@ function math(parts, x, y, size, color, align) {
   }
   return width;
 }
-// Achse mit Pfeilspitze am Ende
+// Pfeilspitze an der Stelle (x, y), Richtung (dx, dy)
+function head(x, y, dx, dy, color) {
+  const a = Math.atan2(dy, dx), L = 14;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.lineTo(x - L * Math.cos(a - 0.4), y - L * Math.sin(a - 0.4));
+  ctx.lineTo(x - L * Math.cos(a + 0.4), y - L * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
 function text(s, x, y, color, size, align, bold) {
   ctx.font = (bold === false ? "" : "bold ") + size + "px Inter, system-ui, sans-serif"; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.fillText(s, x, y);
 }
@@ -147,6 +154,7 @@ function profile(g, top, kind) {
   const slope = east ? grad(px0, py0)[0] : grad(px0, py0)[1];
   text(east ? "Richtung Osten" : "Richtung Norden", x, top - 14, col, 24);
   ctx.strokeStyle = GRAY; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 60, top - 4); ctx.lineTo(x + 60, bot); ctx.lineTo(x + w - 20, bot); ctx.stroke();
+  head(x + 60, top - 8, 0, -1, GRAY); head(x + w - 14, bot, 1, 0, GRAY);
   math([{i: "h"}], x + 70, top + 16, 22, GRAY);
   math([{i: east ? "x" : "y"}], sx(5), bot + 54, 24, GRAY, "center");
   for (let t = 0; t <= 10; t += 2) text(t, sx(t), bot + 26, GRAY, 16, "center", false);

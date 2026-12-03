@@ -47,29 +47,43 @@ const vOf = t => start()[1] - G * t;
 const tEnd = () => { const [h0, v0] = start(); return (v0 + Math.sqrt(v0 * v0 + 2 * G * h0)) / G; };
 let tau = 0, playing = false, last = null;
 
-// Beschriftung: Wort in Inter, Formel kursiv in Serifenschrift, z.B. label("Höhe", "h(t)", ...)
-function label(word, formula, x, y, color, size) {
-  ctx.textAlign = "left"; ctx.fillStyle = color;
-  ctx.font = "bold " + size + "px Inter, system-ui, sans-serif"; ctx.fillText(word, x, y);
-  const w = ctx.measureText(word + "  ").width;
-  ctx.font = "italic " + Math.round(size * 1.15) + "px " + MATH_FONT; ctx.fillText(formula, x + w, y);
+// Pfeil von (x0, y0) nach (x1, y1) mit gefüllter Spitze
+function arrow(x0, y0, x1, y1, color, width) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 4) return;
+  const head = Math.min(16, len * 0.6), a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - head * 0.8 * Math.cos(a), y1 - head * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(a - 0.4), y1 - head * Math.sin(a - 0.4));
+  ctx.lineTo(x1 - head * Math.cos(a + 0.4), y1 - head * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+// Beschriftung zentriert über dem Graphen: Wort (Inter), Formel (kursiv, Serifen), Wert, z.B. "Höhe h(t) = 15.6 m"
+function label(parts, cx, y) {
+  const fonts = parts.map(([kind, , size]) => kind === "math" ? "italic " + Math.round(size * 1.15) + "px " + MATH_FONT : "bold " + size + "px Inter, system-ui, sans-serif");
+  let w = 0;
+  parts.forEach(([, str], i) => { ctx.font = fonts[i]; w += ctx.measureText(str).width; });
+  let x = cx - w / 2;
+  ctx.textAlign = "left";
+  parts.forEach(([, str, , color], i) => { ctx.font = fonts[i]; ctx.fillStyle = color; ctx.fillText(str, x, y); x += ctx.measureText(str).width; });
 }
 function layout() {
   const W = canvas.clientWidth, H = canvas.clientHeight;
   const towerW = Math.min(260, W * 0.22);
-  const gx = towerW + 110, gw = W - gx - 50;           // Graphen rechts
-  const top = 40, gap = 46, gh = (H - top - 40 - 2 * gap) / 3;
+  const gx = towerW + 130, gw = W - gx - 60;           // Graphen rechts
+  const top = 50, gap = 56, gh = (H - top - 40 - 2 * gap) / 3;
   return { W, H, towerW, gx, gw, gh, tops: [0, 1, 2].map(k => top + k * (gh + gap)) };
 }
-// ein Graph: Achsen, Nulllinie, Kurve bis zur aktuellen Zeit, Punkt
+// ein Graph: Achsen mit Pfeilspitzen, t an der Zeitachse, Kurve bis zur aktuellen Zeit, Punkt
 function graph(g, top, ymin, ymax, f, color, word, formula, value) {
   const { gx, gw, gh } = g;
   const px = t => gx + t / TMAX * gw, py = y => top + gh - (y - ymin) / (ymax - ymin) * gh;
-  label(word, formula, gx, top - 10, color, 22);
-  ctx.font = "bold 24px Inter, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = color;
-  ctx.fillText(value, gx + gw, top - 10);
-  ctx.strokeStyle = GRAY; ctx.lineWidth = 2; ctx.beginPath();
-  ctx.moveTo(gx, top + 4); ctx.lineTo(gx, top + gh); ctx.moveTo(gx, py(0)); ctx.lineTo(gx + gw, py(0)); ctx.stroke();
+  label([["text", word + "  ", 22, color], ["math", formula, 22, color], ["text", "  =  " + value, 22, color]], gx + gw / 2, top - 14);
+  arrow(gx, top + gh, gx, top - 2, GRAY, 2);
+  arrow(gx, py(0), gx + gw + 18, py(0), GRAY, 2);
+  ctx.font = "italic 24px " + MATH_FONT; ctx.fillStyle = RED; ctx.textAlign = "left";
+  ctx.fillText("t", gx + gw + 24, py(0) + 8);
   const te = Math.min(tau, tEnd());
   ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();
   for (let i = 0; i <= 200; i++) { const t = te * i / 200; i ? ctx.lineTo(px(t), py(f(t))) : ctx.moveTo(px(t), py(f(t))); }
@@ -77,29 +91,31 @@ function graph(g, top, ymin, ymax, f, color, word, formula, value) {
   ctx.beginPath(); ctx.arc(px(te), py(f(te)), 8, 0, 2 * Math.PI); ctx.fillStyle = color; ctx.fill();
 }
 function draw() {
-  const g = layout(), { W, H, towerW, tops, gh } = g;
+  const g = layout(), { W, H, towerW, tops } = g;
   ctx.clearRect(0, 0, W, H);
-  const t = Math.min(tau, tEnd()), h = hOf(t);
+  const t = Math.min(tau, tEnd()), h = hOf(t), v = vOf(t);
 
   // links: der Ball fliegt nur hoch und runter
-  const cx = 30 + towerW / 2, groundY = H - 60, skyY = 50;
-  const by = groundY - h / HMAX * (groundY - skyY);
-  ctx.fillStyle = "#EAEBEC"; ctx.fillRect(20, groundY, towerW, 14);
+  const cx = 40 + towerW / 2, groundY = H - 60, skyY = 50, pxPerM = (groundY - skyY) / HMAX;
+  const by = groundY - h * pxPerM - 16;
+  ctx.fillStyle = "#EAEBEC"; ctx.fillRect(20, groundY, towerW + 40, 14);
   ctx.strokeStyle = GRAY; ctx.lineWidth = 1; ctx.font = "16px Inter, system-ui, sans-serif"; ctx.fillStyle = GRAY; ctx.textAlign = "left";
   for (let m = 0; m <= HMAX; m += 10) {
-    const y = groundY - m / HMAX * (groundY - skyY);
+    const y = groundY - m * pxPerM;
     ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(32, y); ctx.stroke(); ctx.fillText(m + " m", 38, y + 5);
   }
-  ctx.beginPath(); ctx.arc(cx, by - 16, 16, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill();
+  // Pfeile am Ball: Geschwindigkeit (hell, rechts) und Beschleunigung (dunkel, links, immer nach unten)
+  const k = 6;   // Pixel pro m/s bzw. m/s²
+  arrow(cx + 28, by, cx + 28, by - v * k, RED_LIGHT, 5);
+  arrow(cx - 28, by, cx - 28, by + G * k, RED, 5);
+  ctx.beginPath(); ctx.arc(cx, by, 16, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill();
   ctx.font = "bold 22px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = RED;
   ctx.fillText("t = " + t.toFixed(1) + " s", cx, H - 16);
 
   // rechts: drei Graphen, die sich mit der Zeit füllen
   graph(g, tops[0], 0, HMAX, hOf, DARK, "Höhe", "h(t)", fmt(h) + " m");
-  graph(g, tops[1], -VMAX, VMAX, vOf, RED_LIGHT, "Geschwindigkeit", "h′(t)", fmt(vOf(t)) + " m/s");
+  graph(g, tops[1], -VMAX, VMAX, vOf, RED_LIGHT, "Geschwindigkeit", "h′(t)", fmt(v) + " m/s");
   graph(g, tops[2], -12, 3, () => -G, RED, "Beschleunigung", "h″(t)", "−9.8 m/s²");
-  ctx.font = "18px Inter, system-ui, sans-serif"; ctx.textAlign = "right"; ctx.fillStyle = RED;
-  ctx.fillText("Zeit t", g.gx + g.gw, tops[2] + gh + 26);
 }
 function frame(now) {
   if (last !== null && playing) {

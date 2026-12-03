@@ -31,6 +31,8 @@
   // Logos der Universität und der Phil.-Nat. Fakultät (offizielle SVGs von unibas.ch / philnat.unibas.ch), weiss im dunklen Kopf jeder Folie
   header-right: self => box(height: 1em, stack(dir: ltr, spacing: 0.7em,
     image("images/logo_philnat_white.svg", height: 1.15em),
+    align(horizon, text(size: 7pt, fill: white, weight: "medium", top-edge: "cap-height")[Philosophisch-Naturwissenschaftliche \ Fakultät]),
+    h(0.6em),
     image("images/logo_unibas_white.svg", height: 1.15em))),
   // Fusszeile: die Bildquellen der Folie (siehe credit), sonst das Departement
   footer: self => context {
@@ -43,8 +45,6 @@
     author: [Martin Ramm, Mauro Morini],
     date: none,
     institution: [Departement Mathematik und Informatik, Universität Basel],
-    // auf der Titelfolie (weisser Hintergrund) dunkel
-    logo: stack(dir: ltr, spacing: 0.5em, image("images/logo_philnat.svg", height: 1.6em), image("images/logo_unibas.svg", height: 1.6em)),
   ),
   // Fett nicht einfärben: Rot und Blau sind für den Farbcode (Zeit/Ort) reserviert
   config-methods(alert: (self: none, it) => it),
@@ -89,7 +89,15 @@
 #let short-url = "tinyurl.com/tecday26"
 #let step(body) = box(fill: mint.lighten(50%), stroke: dark + 1pt, inset: 0.6em, radius: 6pt, width: 100%, align(center, body))
 
-#title-slide()
+// Titelfolie: Logos dunkel unter den Namen
+#title-slide(extra: {
+  v(1.2em)
+  stack(dir: ltr, spacing: 0.5em,
+    image("images/logo_philnat.svg", height: 3em),
+    align(horizon, text(size: 11pt, weight: "medium")[Philosophisch-Naturwissenschaftliche \ Fakultät]),
+    h(2em),
+    image("images/logo_unibas.svg", height: 3em))
+})
 
 == Übersicht
 
@@ -228,7 +236,7 @@
 
 == Höhere Ableitungen
 
-#align(center, image("figures/higher_derivatives.svg", width: 100%))
+#align(center, image("figures/higher_derivatives.svg", height: 10.8cm))
 
 #animation("hoehere.html")[Animation: höhere Ableitungen]
 
