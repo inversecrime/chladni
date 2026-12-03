@@ -155,7 +155,7 @@ function profile(g, top, kind) {
   text(east ? "Richtung Osten" : "Richtung Norden", x, top - 14, col, 24);
   ctx.strokeStyle = GRAY; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 60, top - 4); ctx.lineTo(x + 60, bot); ctx.lineTo(x + w - 20, bot); ctx.stroke();
   head(x + 60, top - 8, 0, -1, GRAY); head(x + w - 14, bot, 1, 0, GRAY);
-  math([{i: "h"}], x + 70, top + 16, 22, GRAY);
+  math([{i: "h"}], x + 38, (top + bot) / 2 + 8, 24, GRAY, "center");
   math([{i: east ? "x" : "y"}], sx(5), bot + 54, 24, GRAY, "center");
   for (let t = 0; t <= 10; t += 2) text(t, sx(t), bot + 26, GRAY, 16, "center", false);
   ctx.save(); ctx.beginPath(); ctx.rect(x + 60, top - 4, w - 80, h + 6); ctx.clip();
@@ -190,7 +190,6 @@ function draw() {
   text("P", X + 16, Y - 14, DARK, 24);
   profile(g, g.tops[0], "x");
   profile(g, g.tops[1], "y");
-  const msg = [{i: "∂"}, {t: ": Ableitung in eine von mehreren Richtungen"}]; math(msg, W - 30, H - 22, 24, DARK, "right");
 }
 function setFrom(e) {
   const r = canvas.getBoundingClientRect(), g = layout();

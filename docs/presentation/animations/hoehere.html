@@ -135,7 +135,7 @@ function draw() {
   for (let k = 0; k < 4; k++) {
     const p = panel(k), y0 = p.py(0), active = k <= target, color = active ? DARK : "#D5DADC";
     arrowAxis(p.L, y0, p.R + 20, y0, color); arrowAxis(p.L, p.B, p.L, p.T - 25, color);
-    math([{i: "x"}], p.R + 22, y0 + 28, 22, color, "right");
+    math([{i: "x"}], (p.L + p.R) / 2, p.B + 26, 22, color, "center");
     math(TITLES[k], (p.L + p.R) / 2, p.T - 30, 26, active ? BLUE : "#C9D3D7", "center");
     if (!active) continue;
     ctx.save(); ctx.beginPath(); ctx.rect(p.L, p.T - 10, p.R - p.L + 10, p.B - p.T + 20); ctx.clip();

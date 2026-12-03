@@ -72,7 +72,7 @@ function layout() {
   const W = canvas.clientWidth, H = canvas.clientHeight;
   const towerW = Math.min(260, W * 0.22);
   const gx = towerW + 130, gw = W - gx - 60;           // Graphen rechts
-  const top = 50, gap = 56, gh = (H - top - 40 - 2 * gap) / 3;
+  const top = 50, gap = 80, gh = (H - top - 40 - 2 * gap) / 3;
   return { W, H, towerW, gx, gw, gh, tops: [0, 1, 2].map(k => top + k * (gh + gap)) };
 }
 // ein Graph: Achsen mit Pfeilspitzen, t an der Zeitachse, Kurve bis zur aktuellen Zeit, Punkt
@@ -82,8 +82,8 @@ function graph(g, top, ymin, ymax, f, color, word, formula, value) {
   label([["text", word + "  ", 22, color], ["math", formula, 22, color], ["text", "  =  " + value, 22, color]], gx + gw / 2, top - 14);
   arrow(gx, top + gh, gx, top - 2, GRAY, 2);
   arrow(gx, py(0), gx + gw + 18, py(0), GRAY, 2);
-  ctx.font = "italic 24px " + MATH_FONT; ctx.fillStyle = RED; ctx.textAlign = "left";
-  ctx.fillText("t", gx + gw + 24, py(0) + 8);
+  ctx.font = "italic 24px " + MATH_FONT; ctx.fillStyle = RED; ctx.textAlign = "center";
+  ctx.fillText("t", gx + gw / 2, top + gh + 24);
   const te = Math.min(tau, tEnd());
   ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();
   for (let i = 0; i <= 200; i++) { const t = te * i / 200; i ? ctx.lineTo(px(t), py(f(t))) : ctx.moveTo(px(t), py(f(t))); }

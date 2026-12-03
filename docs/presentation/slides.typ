@@ -340,30 +340,6 @@
 
 #speaker-note[Dieselbe Landschaft wie am Anfang, jetzt als Karte mit Höhenlinien wie auf einer Landeskarte. Wenn ich nach Osten gehe, ändert sich nur x, y bleibt fest: Das ist eine ganz normale Ableitung, aber in eine von mehreren möglichen Richtungen. Darum schreibt man ∂ («d rund») statt d. Das d ist für Funktionen mit nur einer Variablen reserviert, dort gibt es nur eine Richtung.]
 
-== Die Saite als Film: Ort und Zeit
-
-#slide(composer: (1fr, 1.2fr))[
-  #image("figures/space_time.svg", width: 100%)
-  #align(center, animation("raumzeit.html")[Animation: Raum-Zeit-Bild])
-][
-  #set align(horizon)
-  $u(#ort[$x$], #zeit[$t$])$ = Auslenkung am #ort[Ort $x$] zur #zeit[Zeit $t$]
-
-  #v(0.3em)
-  #table(
-    columns: (auto, auto),
-    stroke: none,
-    inset: 0.5em,
-    align: horizon,
-    fill: (_, row) => if row == 0 { mint } else { mint.lighten(70%) },
-    [#ort[*nach dem Ort*]], [#zeit[*nach der Zeit*]],
-    ort[$(partial u) / (partial x)$ Steigung], zeit[$(partial u) / (partial t)$ Geschwindigkeit],
-    ort[$(partial^2 u) / (partial x^2)$ *Krümmung*], zeit[$(partial^2 u) / (partial t^2)$ *Beschleunigung*],
-  )
-]
-
-#speaker-note[Jedes Bild des Films ist ein Foto der Saite. Übereinander gestapelt ergibt das eine Landschaft über der (x, t)-Ebene (Farbe = Auslenkung). Waagrechte Linie (blau): ein Foto, Zeit fest, Ableitung nach x = Steigung und Krümmung wie in Schritt 2 und 3. Senkrechte Linie (rot): ein Punkt im Lauf der Zeit, Ort fest, Ableitung nach t = Geschwindigkeit und Beschleunigung wie beim Wurf in Schritt 4.]
-
 == Die Wellengleichung
 
 #align(center)[
@@ -376,7 +352,7 @@
 
 #align(center, image("figures/wave_equation_forces.svg", height: 5cm))
 
-#speaker-note[Eine Differentialgleichung, diesmal für eine Funktion von zwei Variablen. In Worten: Jedes Stück der Saite wird beschleunigt, und zwar umso stärker, je mehr die Saite dort gebogen ist. Hügel: nach unten, Tal: nach oben. Das ist Newton wie beim Wurf, aber für jedes kleine Stück der Saite. Und wie beim Wurf braucht man Zusatzinformation: Die Enden der Saite sind fest, und man muss wissen, wie sie am Anfang aussieht. Das kommt bei den stehenden Wellen wieder.]
+#speaker-note[Eine Differentialgleichung, diesmal für eine Funktion von zwei Variablen u(x, t). Zweite Ableitung nach der Zeit kennen wir vom Wurf: Beschleunigung. Zweite Ableitung nach dem Ort: wie stark die Saite gebogen ist, Krümmung. In Worten: Jedes Stück der Saite wird beschleunigt, und zwar umso stärker, je mehr die Saite dort gebogen ist. Hügel: nach unten, Tal: nach oben. Das ist Newton wie beim Wurf, aber für jedes kleine Stück der Saite. Und wie beim Wurf braucht man Zusatzinformation: Die Enden der Saite sind fest, und man muss wissen, wie sie am Anfang aussieht. Das kommt bei den stehenden Wellen wieder.]
 
 == Was bedeutet $c$?
 

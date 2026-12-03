@@ -77,8 +77,8 @@ function resize() {
   const size = Math.min(W * 0.45, H - 110);
   layout = {
     map: { x: 70, y: 40, w: size, h: size },
-    photo: { x: size + 170, y: 50, w: W - size - 220, h: (H - 150) / 2 },
-    trace: { x: size + 170, y: 100 + (H - 150) / 2, w: W - size - 220, h: (H - 150) / 2 },
+    photo: { x: size + 170, y: 50, w: W - size - 220, h: (H - 190) / 2 },
+    trace: { x: size + 170, y: 140 + (H - 190) / 2, w: W - size - 220, h: (H - 190) / 2 },
   };
   buildHeatmap();
 }
@@ -138,8 +138,8 @@ function axes(box, title, xlabel) {
   ctx.beginPath(); ctx.moveTo(box.x, box.y); ctx.lineTo(box.x, box.y + box.h); ctx.stroke(); head(box.x, box.y - 8, 0, -1, DARK);
   ctx.fillStyle = DARK; ctx.font = "18px Inter, sans-serif"; ctx.textAlign = "left";
   ctx.fillText(title, box.x, box.y - 16);
-  ctx.font = "14px Inter, sans-serif"; ctx.textAlign = "right";
-  ctx.fillText(xlabel, box.x + box.w, box.y + box.h + 16);
+  ctx.font = "14px Inter, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(xlabel, box.x + box.w / 2, box.y + box.h + 18);
 }
 
 function draw() {

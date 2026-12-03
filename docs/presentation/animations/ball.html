@@ -137,8 +137,8 @@ function draw() {
   plot({ x, y: gap, w, h }, height, -0.5, 5.5, DARK, "Höhe  h(t)", "m", tangent);
   plot({ x, y: 2 * gap + h, w, h }, velocity, -11, 11, RED_LIGHT, "Geschwindigkeit  h′(t)", "m/s", false);
   plot({ x, y: 3 * gap + 2 * h, w, h }, () => -g, -11, 11, RED, "Beschleunigung  h″(t)", "m/s²", false);
-  ctx.fillStyle = DARK; ctx.font = "13px Inter, sans-serif"; ctx.textAlign = "right";
-  ctx.fillText("Zeit t [s] →", x + w, H - 12);
+  ctx.fillStyle = DARK; ctx.font = "13px Inter, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Zeit t [s]", x + w / 2, H - 12);
 }
 
 function frame(now) {
