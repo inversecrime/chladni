@@ -144,6 +144,17 @@
 
 #speaker-note[Gemeinsamer Trick: Eine Welle trifft auf ein Hindernis und wird reflektiert. Aus dem Echo kann man auf das Unsichtbare schliessen. Auch Licht, Funk, WLAN und Röntgen sind Wellen.]
 
+// Nur die Gleichung, ohne Titel und Text: erst einmal wirken lassen
+#slide(title: [])[
+  #align(center + horizon)[
+    #box(fill: mint.lighten(50%), inset: 0.9em, radius: 8pt)[
+      #text(size: 40pt)[$ (partial^2 u) / (partial t^2) = c^2 (partial^2 u) / (partial x^2) $]
+    ]
+  ]
+]
+
+#speaker-note[Die Gleichung zuerst ohne jedes Wort zeigen: Wer hat so etwas schon gesehen? Was könnte das sein?]
+
 == Unser Ziel
 
 #align(center + horizon)[
