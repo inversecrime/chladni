@@ -220,22 +220,6 @@
 
 #speaker-note[Zwei Punkte auf der Kurve, Steigungsdreieck wie bei der Geraden: Δf durch Δx. Jetzt schieben wir den zweiten Punkt immer näher: Die Sekante dreht sich zur Tangente. Für ein unendlich kleines Δx schreibt man d statt Δ. Darum df/dx. Oft schreibt man kürzer f'(x), vielleicht habt ihr das schon gesehen. Das gilt für glatte Kurven, bei einem Knick gibt es keine eindeutige Tangente (Zusatz-Animation «Hineinzoomen»).]
 
-== 2 · Vielleicht schon gesehen
-
-#slide(composer: (1.2fr, 1fr))[
-  #image("figures/x_squared.svg", width: 100%)
-][
-  #set align(horizon)
-  $ f(x) = x^2 quad => quad ort(f'(x) = 2 x) $
-
-  #v(0.5em)
-  - #ort[$f' > 0$]: steigt
-  - #ort[$f' < 0$]: fällt
-  - #ort[$f' = 0$]: flach
-]
-
-#speaker-note[Für alle, die Ableitungen schon kennen. Wer nicht: Man kann es an den Tangenten ablesen, bei x = 0 flach, bei x = 1.5 Steigung 3, bei x = −1 Steigung −2. Ausrechnen müssen wir heute nichts.]
-
 == 3 · Höhere Ableitungen
 
 #align(center, image("figures/higher_derivatives.svg", width: 100%))
@@ -258,30 +242,33 @@
   },
 )
 
-#grid(
-  columns: (1fr, 1.3fr),
-  column-gutter: 1.2em,
-  rows: 9.6cm,
-  de-card([\"Normale\" Gleichung], [Gesucht: eine *Zahl* $x$])[
-    #set align(center)
-    #v(1fr)
-    #text(size: 28pt)[$x^2 - 1 = 0$]
-    #v(1fr)
-    Lösung: #h(0.3em) #text(size: 24pt)[$x = plus.minus 1$]
-    #v(1fr)
-  ],
-  de-card([Differentialgleichung], [Gesucht: eine *Funktion* $f(x)$])[
-    #set align(center)
-    #v(0.3em)
-    #text(size: 17pt)[Statt $x$ enthält die Gleichung eine unbekannte Funktion und ihre Ableitungen.]
-    #v(1fr)
-    Zum Beispiel #h(0.4em) #text(size: 24pt)[$f'(x) = 2 f(x)$]
-    #v(1fr)
-    oder auch #h(0.4em)
-    #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt, fill: white)[#text(size: 24pt)[$zeit(h''(t)) = -g$]]
-    #v(1fr)
-  ],
-)
+#slide(repeat: 5, self => [
+  #let (uncover, only) = utils.methods(self)
+  #grid(
+    columns: (1fr, 1.3fr),
+    column-gutter: 1.2em,
+    rows: 10.8cm,
+    de-card([\"Normale\" Gleichung], [Gesucht: eine *Zahl* $x$])[
+      #set align(center)
+      #v(1fr)
+      #text(size: 28pt)[$x^2 - 1 = 0$]
+      #v(1fr)
+      #uncover("2-")[Lösung: #h(0.3em) #text(size: 24pt)[$x = plus.minus 1$]]
+      #v(1fr)
+    ],
+    (if self.subslide < 3 { hide } else { it => it })(de-card([Differentialgleichung], [Gesucht: eine *Funktion* $f(x)$])[
+      #set align(center)
+      #v(0.3em)
+      #text(size: 17pt)[Statt $x$ enthält die Gleichung eine unbekannte Funktion und ihre Ableitungen.]
+      #v(1fr)
+      #uncover("4-")[Zum Beispiel #h(0.4em) #text(size: 24pt)[$f'(x) = 2 f(x)$]]
+      #v(1fr)
+      #uncover("5-")[oder auch #h(0.4em)
+      #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt, fill: white)[#text(size: 24pt)[$h''(t) = -g$]]]
+      #v(1fr)
+    ]),
+  )
+])
 
 #speaker-note[Bei einer normalen Gleichung ist eine Zahl gesucht, und es kann mehrere Lösungen geben (hier ±1). Bei einer Differentialgleichung ist eine ganze Funktion gesucht. f'(x) = 2f(x) heisst: die Steigung ist überall doppelt so gross wie der Wert, die Funktion wächst proportional zu sich selbst (Zinsen, Bakterien). Unser Beispiel ist das eingerahmte: der Wurf.]
 

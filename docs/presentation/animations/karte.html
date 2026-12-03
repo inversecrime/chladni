@@ -84,23 +84,14 @@ function buildMap(S, ratio) {
 }
 // Kompassrose: vier Spitzen, Norden rot, mit den Buchstaben N, O, S, W
 function compass(cx, cy, r) {
+  // schlicht: weisse Scheibe, ein Kreuz, vier Buchstaben (N rot), nichts überlappt
   ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, r * 1.32, 0, 2 * Math.PI); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fill();
-  ctx.strokeStyle = DARK; ctx.lineWidth = 1.5; ctx.stroke();
-  for (let k = 0; k < 4; k++) {
-    const a = -Math.PI / 2 + k * Math.PI / 2, w = 0.22 * r;
-    const tip = [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-    const left = [cx + w * Math.cos(a - Math.PI / 2), cy + w * Math.sin(a - Math.PI / 2)];
-    const right = [cx + w * Math.cos(a + Math.PI / 2), cy + w * Math.sin(a + Math.PI / 2)];
-    // zwei Hälften jeder Spitze, eine hell, eine dunkel: wirkt plastisch
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(...tip); ctx.lineTo(...left); ctx.closePath();
-    ctx.fillStyle = k === 0 ? RED : DARK; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(...tip); ctx.lineTo(...right); ctx.closePath();
-    ctx.fillStyle = k === 0 ? "#F07A95" : "#8A979C"; ctx.fill();
-  }
-  ctx.font = "bold " + Math.round(0.42 * r) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.fill();
+  ctx.strokeStyle = DARK; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(cx, cy - 0.32 * r); ctx.lineTo(cx, cy + 0.32 * r); ctx.moveTo(cx - 0.32 * r, cy); ctx.lineTo(cx + 0.32 * r, cy); ctx.stroke();
+  ctx.font = "bold " + Math.round(0.36 * r) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   [["N", 0, -1, RED], ["O", 1, 0, DARK], ["S", 0, 1, DARK], ["W", -1, 0, DARK]].forEach(([l, dx, dy, c]) => {
-    ctx.fillStyle = c; ctx.fillText(l, cx + dx * r * 1.15, cy + dy * r * 1.15);
+    ctx.fillStyle = c; ctx.fillText(l, cx + dx * r * 0.72, cy + dy * r * 0.72);
   });
   ctx.restore();
 }
@@ -178,13 +169,13 @@ function draw() {
   ctx.drawImage(mapImg, mx, my, S, S);
   ctx.strokeStyle = DARK; ctx.lineWidth = 2; ctx.strokeRect(mx, my, S, S);
   text("Karte mit Höhenlinien", mx, my - 14, DARK, 22);
-  compass(mx + S - 62, my + 62, 40);
+  compass(mx + S - 58, my + 58, 46);
   math([{i: "x"}, {t: "  (Osten)"}], mx + S / 2, my + S + 34, 24, DARK, "center");
   ctx.save(); ctx.translate(mx - 26, my + S / 2); ctx.rotate(-Math.PI / 2);
   math([{i: "y"}, {t: "  (Norden)"}], 0, 0, 24, DARK, "center"); ctx.restore();
   const X = mx + px0 / SIZE * S, Y = my + (1 - py0 / SIZE) * S;
   ctx.save(); ctx.beginPath(); ctx.rect(mx, my, S, S); ctx.clip();
-  ctx.strokeStyle = BLUE; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(mx, Y); ctx.lineTo(mx + S, Y); ctx.stroke();
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.moveTo(mx, Y); ctx.lineTo(mx + S, Y); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = PURPLE; ctx.lineWidth = 4; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.moveTo(X, my); ctx.lineTo(X, my + S); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
   ctx.beginPath(); ctx.arc(X, Y, 10, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();

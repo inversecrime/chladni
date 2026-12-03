@@ -297,17 +297,23 @@ def higher_derivatives():
     """f(x) = (x^3 - 3x)/3 and its first three derivatives in a 2x2 grid (the tangents are in the animation)."""
     x = np.linspace(-2.2, 2.2, 300)
     funcs = [lambda x: (x**3 - 3 * x) / 3, lambda x: x**2 - 1, lambda x: 2 * x, lambda x: 2 + 0 * x]
-    titles = ["Funktion", "Ableitung", "zweite Ableitung", "dritte Ableitung"]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 5.8), layout="constrained")
+    titles = [
+        r"Funktion   $f(x)$",
+        r"Ableitung   $f^{\prime}(x) = \dfrac{df}{dx}$",
+        r"zweite Ableitung   $f^{\prime\prime}(x) = \dfrac{d^2 f}{dx^2}$",
+        r"dritte Ableitung   $f^{\prime\prime\prime}(x) = \dfrac{d^3 f}{dx^3}$",
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 6.4), layout="constrained")
     for k, ax in enumerate(axes.flat):
         ax.plot(x, funcs[k](x), color=BLUE, lw=4)
-        ax.set_title(titles[k], fontsize=22, color=BLUE)
+        ax.set_title(titles[k], fontsize=22, color=BLUE, pad=10)
         ax.set_xticks([])
         ax.set_yticks([])
         lo, hi = funcs[k](x).min(), funcs[k](x).max()
         pad = 0.2 * max(hi - lo, 2)
         ax.set_ylim(min(lo, 0) - pad, max(hi, 0) + pad)
-    save(fig, "higher_derivatives.svg")
+    fig.savefig(HERE / "higher_derivatives.svg", bbox_inches="tight", pad_inches=0.3)  # extra pad: the tight box cuts the top of \dfrac
+    plt.close(fig)
 
 
 def throws():
