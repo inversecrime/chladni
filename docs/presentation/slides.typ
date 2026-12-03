@@ -176,7 +176,7 @@
 ][
   #set align(center + horizon)
   #image("images/sign_steigung.svg", width: 70%)
-  #caption[Signal «Starke Steigung»]
+  #caption[Signal \"Starke Steigung\"]
   #credit[Signal: ASTRA, gemeinfrei]
 
   #v(0.5em)
@@ -246,18 +246,42 @@
 
 == 4 · Differentialgleichungen
 
-#v(1fr)
-«Normale» Gleichung: #h(0.5em) $x^2 - 1 = 0$ #h(2em) Lösung: #h(0.5em) $x = plus.minus 1$
+// Zwei gleich aufgebaute Karten: links die normale Gleichung, rechts die Differentialgleichung
+#let de-card(title, unknown, body) = block(
+  width: 100%, height: 100%, fill: mint.lighten(65%), radius: 8pt, inset: (x: 1em, y: 0.9em),
+  {
+    align(center, text(size: 22pt, weight: "bold", title))
+    v(0.2em)
+    align(center, text(size: 17pt, fill: dark.lighten(20%), unknown))
+    v(0.8em)
+    body
+  },
+)
 
-#v(1.2em)
-*Differentialgleichung:* Statt $x$ enthält die Gleichung eine unbekannte *Funktion* $f(x)$ und ihre Ableitungen.
-
-#v(0.8em)
-#align(center)[
-  Zum Beispiel #h(0.6em) $f'(x) = 2 f(x)$ #h(1.2em) oder auch #h(0.8em)
-  #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt)[$zeit(h''(t)) = -g$]
-]
-#v(1fr)
+#grid(
+  columns: (1fr, 1.3fr),
+  column-gutter: 1.2em,
+  rows: 9.6cm,
+  de-card([\"Normale\" Gleichung], [Gesucht: eine *Zahl* $x$])[
+    #set align(center)
+    #v(1fr)
+    #text(size: 28pt)[$x^2 - 1 = 0$]
+    #v(1fr)
+    Lösung: #h(0.3em) #text(size: 24pt)[$x = plus.minus 1$]
+    #v(1fr)
+  ],
+  de-card([Differentialgleichung], [Gesucht: eine *Funktion* $f(x)$])[
+    #set align(center)
+    #v(0.3em)
+    #text(size: 17pt)[Statt $x$ enthält die Gleichung eine unbekannte Funktion und ihre Ableitungen.]
+    #v(1fr)
+    Zum Beispiel #h(0.4em) #text(size: 24pt)[$f'(x) = 2 f(x)$]
+    #v(1fr)
+    oder auch #h(0.4em)
+    #box(stroke: dark + 1.5pt, inset: 0.5em, radius: 4pt, fill: white)[#text(size: 24pt)[$zeit(h''(t)) = -g$]]
+    #v(1fr)
+  ],
+)
 
 #speaker-note[Bei einer normalen Gleichung ist eine Zahl gesucht, und es kann mehrere Lösungen geben (hier ±1). Bei einer Differentialgleichung ist eine ganze Funktion gesucht. f'(x) = 2f(x) heisst: die Steigung ist überall doppelt so gross wie der Wert, die Funktion wächst proportional zu sich selbst (Zinsen, Bakterien). Unser Beispiel ist das eingerahmte: der Wurf.]
 
@@ -447,7 +471,7 @@
 ]
 
 #v(1fr)
-#align(center, text(size: 16pt, style: "italic")[«Make everything as simple as possible, but not simpler.» -- Albert Einstein])
+#align(center, text(size: 16pt, style: "italic")[\"Make everything as simple as possible, but not simpler.\" -- Albert Einstein])
 
 #speaker-note[Computational Mathematics ist der rote Bereich: aus den Gesetzen ein Modell machen (bei uns die Wellengleichung) und ein Rechenrezept, das der Computer ausführen kann. Die nächsten Folien zeigen das Rechenrezept für die Wellengleichung.]
 
@@ -546,7 +570,7 @@
   Sand + Platte + Geigenbogen \ → *Muster!*
 
   #v(0.8em)
-  _«Dieser Mann lässt die Töne sehen.»_ \
+  _\"Dieser Mann lässt die Töne sehen.\"_ \
   #text(size: 16pt)[-- Napoleon]
 ]
 
@@ -657,7 +681,7 @@
   fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
   [*Bild*], [*Urheber*], [*Lizenz*], [*Quelle*],
   [Surfer, Teahupoʻo], [The Last Minute], [CC BY 2.0], commons("Teahupoo1.jpg"),
-  [Signal «Starke Steigung»], [Bundesamt für Strassen ASTRA], [gemeinfrei], commons("CH-Gefahrensignal-Starke_Steigung.svg"),
+  [Signal \"Starke Steigung\"], [Bundesamt für Strassen ASTRA], [gemeinfrei], commons("CH-Gefahrensignal-Starke_Steigung.svg"),
   [Fledermaus (_Myotis bechsteinii_)], [Dietmar Nill (Schallwellen eingezeichnet)], [CC BY 2.5], commons("Myotis_bechsteinii-flying.jpg"),
   [Ultraschallbild], [Goleisureintl], [CC BY 4.0], commons("Obstetric_ultrasound_scan_monitor_showing_20-week_human_fetus_profile_in_Navi_Mumbai_2015.jpg"),
   [Daniel Bernoulli], [Stich, Wellcome Collection (V0000487)], [CC BY 4.0], commons("Daniel_Bernoulli._Engraving._Wellcome_V0000487.jpg"),
