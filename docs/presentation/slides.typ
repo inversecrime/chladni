@@ -31,7 +31,7 @@
   // Logos der Universität und der Phil.-Nat. Fakultät (offizielle SVGs von unibas.ch / philnat.unibas.ch), weiss im dunklen Kopf jeder Folie
   header-right: self => box(height: 1em, stack(dir: ltr, spacing: 0.7em,
     image("images/logo_philnat_white.svg", height: 1.15em),
-    align(horizon, text(size: 7pt, fill: white, weight: "medium", top-edge: "cap-height")[Departement Mathematik und Informatik \ Universität Basel]),
+    align(horizon, text(size: 7pt, fill: white, weight: "medium", top-edge: "cap-height")[Departement Mathematik \ und Informatik]),
     h(0.6em),
     image("images/logo_unibas_white.svg", height: 1.15em))),
   // Fusszeile: die Bildquellen der Folie (siehe credit), sonst das Departement
@@ -93,7 +93,7 @@
   v(1.2em)
   stack(dir: ltr, spacing: 0.5em,
     image("images/logo_philnat.svg", height: 3em),
-    align(horizon, text(size: 11pt, weight: "medium")[Departement Mathematik und Informatik \ Universität Basel]),
+    align(horizon, text(size: 11pt, weight: "medium")[Departement Mathematik \ und Informatik]),
     h(2em),
     image("images/logo_unibas.svg", height: 3em))
 })
@@ -357,8 +357,14 @@
 == Was bedeutet $c$?
 
 #slide(composer: (1fr, 1fr))[
-  #set align(horizon)
-  $c$ = *Geschwindigkeit der Welle* \ (hängt vom Material ab)
+  #set align(center + horizon)
+  #block(fill: mint.lighten(65%), radius: 8pt, inset: (x: 1em, y: 1em), width: 95%)[
+    #text(size: 48pt)[$c$]
+    #v(0.2em)
+    #box(text(size: 21pt, weight: "bold")[Geschwindigkeit der Welle])
+    #v(0.3em)
+    #text(size: 18pt, fill: dark.lighten(25%))[hängt vom Material ab]
+  ]
 ][
   #table(
     columns: (auto, auto),
