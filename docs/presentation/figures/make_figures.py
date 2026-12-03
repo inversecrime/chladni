@@ -36,6 +36,7 @@ RED_LIGHT = "#E8708A"  # first derivative in time (speed)
 BLUE = "#1F6F8B"  # space
 BLUE_LIGHT = "#5FA3BC"  # first derivative in space (slope)
 GREEN = "#3A9A8F"  # displacement up in colour maps (red and blue are taken)
+PURPLE = "#7B4FA0"  # second space direction (north) in the map
 GRAY = "#9AA5AA"
 
 plt.rcParams.update(
@@ -296,11 +297,11 @@ def higher_derivatives():
     """f(x) = (x^3 - 3x)/3 and its first three derivatives in a 2x2 grid (the tangents are in the animation)."""
     x = np.linspace(-2.2, 2.2, 300)
     funcs = [lambda x: (x**3 - 3 * x) / 3, lambda x: x**2 - 1, lambda x: 2 * x, lambda x: 2 + 0 * x]
-    titles = ["$f(x)$", r"$f\,'(x) = \dfrac{df}{dx}$", r"$f\,''(x) = \dfrac{d^2f}{dx^2}$", r"$f\,'''(x)$"]
-    fig, axes = plt.subplots(2, 2, figsize=(9, 5.4), layout="constrained")
+    titles = ["Funktion", "Ableitung", "zweite Ableitung", "dritte Ableitung"]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 5.8), layout="constrained")
     for k, ax in enumerate(axes.flat):
         ax.plot(x, funcs[k](x), color=BLUE, lw=4)
-        ax.set_title(titles[k], fontsize=26, color=BLUE)
+        ax.set_title(titles[k], fontsize=22, color=BLUE)
         ax.set_xticks([])
         ax.set_yticks([])
         lo, hi = funcs[k](x).min(), funcs[k](x).max()
@@ -337,11 +338,11 @@ def topo_map():
     ax.contour(X, Y, H, levels=np.arange(0.1, 2.0, 0.15), colors=DARK, linewidths=0.6)
     p = np.array([-0.2, -0.3])
     ax.annotate("", xy=p + [0.9, 0], xytext=p, arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=3))
-    ax.annotate("", xy=p + [0, 0.9], xytext=p, arrowprops=dict(arrowstyle="-|>", color=DARK, lw=3))
+    ax.annotate("", xy=p + [0, 0.9], xytext=p, arrowprops=dict(arrowstyle="-|>", color=PURPLE, lw=3))
     ax.plot(*p, "o", color=DARK, ms=9)
     ax.text(p[0] + 0.95, p[1] - 0.05, r"$\partial h/\partial x$", color=BLUE, fontsize=16, va="center",
             bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
-    ax.text(p[0] - 0.1, p[1] + 1.0, r"$\partial h/\partial y$", color=DARK, fontsize=16, ha="center",
+    ax.text(p[0] - 0.1, p[1] + 1.0, r"$\partial h/\partial y$", color=PURPLE, fontsize=16, ha="center",
             bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
     ax.set_xlabel("$x$ (Osten)")
     ax.set_ylabel("$y$ (Norden)")

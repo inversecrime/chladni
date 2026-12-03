@@ -211,9 +211,9 @@
 
 #uncover("4-")[
   #align(center)[
-    Für unendlich kleines $Delta x$ schreibt man $d$ statt $Delta$:
+    Bei unendlich kleinem $Delta x$ schreibt man stattdessen $d$:
     #v(0.1em)
-    #text(size: 28pt)[$display(ort((d f) / (d x))) = ort(f'(x))$]
+    #text(size: 24pt)[$display(ort((d f) / (d x))) = ort(f'(x))$]
     #animation("ableitung.html")[Animation: Sekante wird Tangente]
   ]
 ]
@@ -238,9 +238,7 @@
 
 == 3 · Höhere Ableitungen
 
-#align(center, image("figures/higher_derivatives.svg", height: 7.2cm))
-
-#align(center)[Die Ableitung der Ableitung: #h(0.4em) #text(size: 24pt)[$ort(f''(x)) = display(ort((d^2 f) / (d x^2)))$]]
+#align(center, image("figures/higher_derivatives.svg", width: 100%))
 
 #animation("hoehere.html")[Animation: höhere Ableitungen]
 
@@ -295,7 +293,7 @@
   #text(size: 24pt, ort($display((partial h) / (partial x))$)) #h(0.4em) Steigung Richtung Osten
 
   #v(0.4em)
-  #text(size: 24pt)[$display((partial h) / (partial y))$] #h(0.4em) Steigung Richtung Norden
+  #text(size: 24pt, fill: rgb("#7B4FA0"))[$display((partial h) / (partial y))$] #h(0.4em) Steigung Richtung Norden
 
   #v(0.5em)
   #boxed(text(size: 18pt)[$partial$: Ableitung in *eine* von mehreren Richtungen \ $d$: Ableitung, wenn es nur eine Richtung gibt])
