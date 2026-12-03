@@ -205,7 +205,7 @@
 
 #speaker-note[Profil einer Bergstrasse: Die Steigung ändert sich von Stelle zu Stelle. An jeder Stelle nimmt man die Tangente, die Gerade, die die Kurve dort berührt, und ihre Steigung. Das Signal «Starke Steigung» kennen alle aus den Alpen: 10 % heisst 10 m nach oben auf 100 m nach rechts.]
 
-== Die Steigung einer Geraden
+== Erinnerung: Die Steigung einer Geraden
 
 #slide(composer: (1.3fr, 1fr))[
   #image("figures/line_slope.svg", width: 100%)
