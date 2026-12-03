@@ -6,7 +6,6 @@
 
 #import "@preview/touying:0.6.1": *
 #import themes.metropolis: *
-#import "@preview/tiaoma:0.3.0": qrcode
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
 
 // Farben der Universität Basel
@@ -85,7 +84,7 @@
 // Website mit Simulationen und Folien. Die kurze Adresse (z.B. von tinyurl.com) zeigt auf `website`;
 // solange es keine gibt, wird `website` selbst angezeigt.
 #let website = "https://mauromorini.github.io/chladni-plate-simulation/"
-#let short-url = "tinyurl.com/tecday26"
+#let short-url = "tinyurl.com/chladni26"
 #let step(body) = box(fill: mint.lighten(50%), stroke: dark + 1pt, inset: 0.6em, radius: 6pt, width: 100%, align(center, body))
 
 // Titelfolie: Logos dunkel unter den Namen
@@ -650,10 +649,10 @@
 
 #let shown-url = if short-url == none { website } else { short-url }
 #slide(composer: (1fr, 1.6fr))[
-  #align(center + horizon, qrcode(website, width: 7cm))
+  #align(center + horizon, image("images/qr_chladni26.svg", width: 7cm))
 ][
   #set align(horizon)
-  #boxed(text(size: if short-url == none { 17pt } else { 26pt }, weight: "bold", link(website, shown-url.trim("https://", at: start))))
+  #boxed(text(size: if short-url == none { 17pt } else { 26pt }, weight: "bold", link("https://" + shown-url.trim("https://", at: start), shown-url.trim("https://", at: start))))
 
   #v(0.6em)
   Animationen, Folien, Chladni-Spiel
