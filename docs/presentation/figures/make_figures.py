@@ -151,8 +151,8 @@ def temperature_day():
     temperature = 12 + 7 * np.sin(2 * np.pi * (t - 9) / 24)
     fig, ax = plt.subplots(figsize=(6, 3.6))
     ax.plot(t, temperature, color=DARK, lw=3)
-    ax.set_xlabel("Zeit $t$ [h]", color=RED)
-    ax.set_ylabel("Temperatur $T(t)$ [°C]")
+    ax.set_xlabel("Zeit $t$", color=RED)
+    ax.set_ylabel("Temperatur $T(t)$")
     ax.set_xticks([0, 6, 12, 18, 24])
     ax.set_xlim(0, 24)
     ax.set_ylim(0, 22)
@@ -218,6 +218,30 @@ def hiking_profile():
     ax.set_xlim(0, 8)
     ax.set_ylim(0, 3.6)
     save(fig, "hiking_profile.svg")
+
+
+def tangent_notation():
+    """One point on the road profile, its tangent and the slope of the tangent: df/dx = f'(x)."""
+    x = np.linspace(0, 8, 400)
+    x0 = 6.2
+    slope = road_derivative(x0)
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    ax.fill_between(x, 0, road(x), color=MINT, alpha=0.5, lw=0)
+    ax.plot(x, road(x), color=BLUE, lw=3)
+    line = np.array([x0 - 1.6, x0 + 1.5])
+    ax.plot(line, road(x0) + slope * (line - x0), color=DARK, lw=2)
+    # slope triangle on the tangent: 1 to the right, slope up
+    ax.plot([x0, x0 + 1, x0 + 1], [road(x0), road(x0), road(x0) + slope], color=DARK, lw=1.3, ls="--")
+    ax.text(x0 + 0.5, road(x0) - 0.25, "1", ha="center", fontsize=14)
+    ax.text(x0 + 1.08, road(x0) + slope / 2, f"{slope:.2f}", va="center", fontsize=14, color=BLUE)
+    ax.plot([x0], [road(x0)], "o", color=DARK, ms=9, zorder=5)
+    ax.text(x0 - 1.65, road(x0) - 1.6 * slope + 0.15, "Tangente", ha="right", va="center", fontsize=13)
+    ax.set_ylabel("$f(x)$")
+    ax.set_xticks([x0], ["$x$"])
+    ax.set_yticks([])
+    ax.set_xlim(0, 8)
+    ax.set_ylim(0, 3.6)
+    save(fig, "tangent_notation.svg")
 
 
 def delta_steps():
@@ -381,6 +405,8 @@ def line_slope():
     ax.plot([x1, x2, x2], [m * x1 + b, m * x1 + b, m * x2 + b], color=DARK, lw=1.5, ls="--")
     ax.text((x1 + x2) / 2, m * x1 + b - 0.3, "nach rechts: 3", ha="center")
     ax.text(x2 + 0.12, m * (x1 + x2) / 2 + b, "nach oben: 1.5", va="center")
+    ax.fill([x1, x2, x2], [m * x1 + b, m * x1 + b, m * x2 + b], color=MINT, alpha=0.45, lw=0)
+    ax.text(x2 - 0.15, m * x1 + b + 0.25, "Steigungsdreieck", ha="right", fontsize=12)
     ax.set_xlim(0, 6.5)
     ax.set_ylim(0, 4)
     ax.set_xticks([])
@@ -863,6 +889,7 @@ if __name__ == "__main__":
     temperature_day()
     mountain_3d()
     hiking_profile()
+    tangent_notation()
     delta_steps()
     x_squared()
     profile_curvature()

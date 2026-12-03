@@ -136,10 +136,8 @@
 == 1 · Erinnerung: Funktionen
 
 #slide(composer: (1fr, 1fr))[
-  #align(center)[*Eine* Zahl rein → eine Zahl raus]
   #image("figures/temperature_day.svg", width: 100%)
 ][
-  #align(center)[*Zwei* Zahlen rein → eine Zahl raus]
   #image("figures/mountain_3d.png", width: 100%)
 ]
 
@@ -151,6 +149,7 @@
   #image("figures/line_slope.svg", width: 100%)
 ][
   #set align(horizon)
+  *Steigungsdreieck:*
   $ "Steigung" = "nach oben" / "nach rechts" $
 ]
 
@@ -161,15 +160,33 @@
 #slide(composer: (1.6fr, 1fr))[
   #image("figures/hiking_profile.svg", width: 100%)
 ][
-  #set align(horizon)
-  Steigung an einer Stelle \ = Steigung der *Tangente*
+  #set align(center + horizon)
+  #image("images/sign_steigung.svg", width: 70%)
+  #caption[Signal «Starke Steigung»] \
+  #text(size: 8pt, fill: dark.lighten(40%))[ASTRA, gemeinfrei]
 
   #v(0.5em)
-  #box(stroke: red + 3pt, radius: 50%, inset: 0.7em)[#text(size: 22pt, weight: "bold")[12 %]]
-  #h(0.3em) #text(size: 16pt)[entspricht Steigung 0.12]
+  10 % = Steigung 0.10
 ]
 
-#speaker-note[Profil einer Bergstrasse: Die Steigung ändert sich von Stelle zu Stelle. An jeder Stelle nimmt man die Tangente, die Gerade, die die Kurve dort berührt, und ihre Steigung. Das Verkehrsschild «12 %» kennen alle aus den Alpen: 12 m nach oben auf 100 m nach rechts.]
+#speaker-note[Profil einer Bergstrasse: Die Steigung ändert sich von Stelle zu Stelle. An jeder Stelle nimmt man die Tangente, die Gerade, die die Kurve dort berührt, und ihre Steigung. Das Signal «Starke Steigung» kennen alle aus den Alpen: 10 % heisst 10 m nach oben auf 100 m nach rechts.]
+
+== 2 · Die Ableitung
+
+#slide(composer: (1.6fr, 1fr))[
+  #image("figures/tangent_notation.svg", width: 100%)
+][
+  #set align(horizon)
+  Steigung der Tangente \ an der Stelle $x$:
+
+  #v(0.3em)
+  #align(center)[#text(size: 26pt)[$display(ort((d f) / (d x)))$] #h(0.6em) oder kurz #h(0.6em) #text(size: 26pt)[$ort(f'(x))$]]
+
+  #v(0.3em)
+  heisst *Ableitung*
+]
+
+#speaker-note[Ein Punkt auf der Kurve, die Tangente dort, ihr Steigungsdreieck: 1 nach rechts, 0.8 nach oben. Diese Zahl heisst Ableitung an der Stelle x. Zwei Schreibweisen: df/dx oder kurz f'(x) («f Strich»). Vielleicht habt ihr f' schon gesehen. Warum df/dx? Das zeigt die nächste Folie.]
 
 == 2 · Warum schreibt man $(d f) / (d x)$?
 
@@ -632,6 +649,7 @@
   fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
   [*Bild*], [*Urheber*], [*Lizenz*], [*Quelle*],
   [Surfer, Teahupoʻo], [The Last Minute], [CC BY 2.0], commons("Teahupoo1.jpg"),
+  [Signal «Starke Steigung»], [Bundesamt für Strassen ASTRA], [gemeinfrei], commons("CH-Gefahrensignal-Starke_Steigung.svg"),
   [Fledermaus (_Myotis bechsteinii_)], [Dietmar Nill (Schallwellen eingezeichnet)], [CC BY 2.5], commons("Myotis_bechsteinii-flying.jpg"),
   [Ultraschallbild], [Goleisureintl], [CC BY 4.0], commons("Obstetric_ultrasound_scan_monitor_showing_20-week_human_fetus_profile_in_Navi_Mumbai_2015.jpg"),
   [Daniel Bernoulli], [Stich, Wellcome Collection (V0000487)], [CC BY 4.0], commons("Daniel_Bernoulli._Engraving._Wellcome_V0000487.jpg"),
