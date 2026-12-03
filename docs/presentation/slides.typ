@@ -285,24 +285,26 @@
 
 == 5 · Zwei Variablen: die Landkarte
 
-#slide(composer: (1fr, 1.1fr))[
+#slide(composer: (0.85fr, 1.3fr))[
   #image("figures/topo_map.svg", width: 100%)
 ][
   #set align(horizon)
   Höhe $h(x, y)$
 
   #v(0.3em)
-  #ort[$(partial h) / (partial x)$]: Steigung Richtung Osten \
-  $(partial h) / (partial y)$: Steigung Richtung Norden
+  #text(size: 24pt, ort($display((partial h) / (partial x))$)) #h(0.4em) Steigung Richtung Osten
+
+  #v(0.4em)
+  #text(size: 24pt)[$display((partial h) / (partial y))$] #h(0.4em) Steigung Richtung Norden
 
   #v(0.5em)
-  #boxed[$partial$: ableiten, die andere Variable bleibt fest]
+  #boxed(text(size: 18pt)[$partial$: Ableitung in *eine* von mehreren Richtungen \ $d$: Ableitung, wenn es nur eine Richtung gibt])
 
   #v(0.3em)
   #animation("karte.html")[Animation: Karte]
 ]
 
-#speaker-note[Dieselbe Landschaft wie am Anfang, jetzt als Karte mit Höhenlinien wie auf einer Landeskarte. Wenn ich nach Osten gehe, ändert sich nur x, y bleibt fest: Das ist eine ganz normale Ableitung, aber weil es zwei Variablen gibt, schreibt man ∂ («d rund») statt d.]
+#speaker-note[Dieselbe Landschaft wie am Anfang, jetzt als Karte mit Höhenlinien wie auf einer Landeskarte. Wenn ich nach Osten gehe, ändert sich nur x, y bleibt fest: Das ist eine ganz normale Ableitung, aber in eine von mehreren möglichen Richtungen. Darum schreibt man ∂ («d rund») statt d. Das d ist für Funktionen mit nur einer Variablen reserviert, dort gibt es nur eine Richtung.]
 
 == 5 · Die Saite als Film: Ort und Zeit
 
@@ -378,7 +380,7 @@
     ort[$(d f) / (d x) = f'(x)$], ort[Steigung der Tangente],
     ort[$(d^2 f) / (d x^2) = f''(x)$], ort[Krümmung],
     zeit[$h''(t)$], zeit[Beschleunigung],
-    [$partial$], [ableiten, die andere Variable fest],
+    [$partial$], [Ableitung in eine von mehreren Richtungen],
     [Differentialgleichung], [gesucht ist eine Funktion],
   )
 ][

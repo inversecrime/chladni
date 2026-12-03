@@ -128,7 +128,7 @@ function draw() {
   text("h(P) = " + hgt(px0, py0).toFixed(2) + " km", mx, my + S + 30, DARK, 22);
   profile(g, g.tops[0], "x");
   profile(g, g.tops[1], "y");
-  text("∂ heisst: in eine Richtung ableiten, die andere Variable bleibt fest.", W / 2, H - 22, DARK, 24, "center");
+  text("∂: Ableitung in eine von mehreren Richtungen", W / 2, H - 22, DARK, 24, "center");
 }
 function setFrom(e) {
   const r = canvas.getBoundingClientRect(), g = layout();
