@@ -194,10 +194,7 @@
   Die Steigung der Tangente an der Stelle $x$ heisst *Ableitung*.
 
   #v(0.5em)
-  Man schreibt
-
-  #v(0.2em)
-  #align(center)[#text(size: 26pt)[$display(ort((d f) / (d x)))$] #h(0.6em) oder kurz #h(0.6em) #text(size: 26pt)[$ort(f'(x))$].]
+  Man schreibt #h(0.4em) #text(size: 26pt)[$display(ort((d f) / (d x)))$] #h(0.6em) oder kurz #h(0.6em) #text(size: 26pt)[$ort(f'(x))$].
 ]
 
 #speaker-note[Ein Punkt auf der Kurve, die Tangente dort, ihr Steigungsdreieck: 1 nach rechts, 0.8 nach oben. Diese Zahl heisst Ableitung an der Stelle x. Zwei Schreibweisen: df/dx oder kurz f'(x) («f Strich»). Vielleicht habt ihr f' schon gesehen. Warum df/dx? Das zeigt die nächste Folie.]
