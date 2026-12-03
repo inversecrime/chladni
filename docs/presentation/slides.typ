@@ -128,21 +128,24 @@
 
 #speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
 
-== Erinnerung: Funktionen
+// ---------------------------------------------------------------------------------------------
+// Mathe-Teil in sieben Schritten: 1 Funktionen, 2 Ableitung, 3 zweite Ableitung,
+// 4 Differentialgleichung, 5 Funktionen von zwei Variablen, 6 Wellengleichung, 7 Zusammenfassung
+// ---------------------------------------------------------------------------------------------
 
-#slide(composer: (1.4fr, 1fr))[
-  #image("figures/function_graph.svg", width: 100%)
+== 1 · Erinnerung: Funktionen
+
+#slide(composer: (1fr, 1fr))[
+  #align(center)[*Eine* Zahl rein → eine Zahl raus]
+  #image("figures/temperature_day.svg", width: 100%)
 ][
-  #set align(horizon)
-  Foto einer Saite \ = Graph einer Funktion $u(x)$
-
-  #v(0.5em)
-  #ort[$x$]: Ort \ $u(x)$: Auslenkung
+  #align(center)[*Zwei* Zahlen rein → eine Zahl raus]
+  #image("figures/mountain_3d.png", width: 100%)
 ]
 
-#speaker-note[Zu jedem Ort x auf der Saite gehört eine Auslenkung u(x): wie weit die Saite dort nach oben ausgelenkt ist. Das Foto ist der Graph dieser Funktion.]
+#speaker-note[Links: Zu jeder Uhrzeit t gehört eine Temperatur T(t). Die Variable muss nicht x heissen. Rechts: Zu jedem Punkt (x, y) auf der Karte gehört eine Höhe h(x, y). Das ist eine Funktion von zwei Variablen, ihr Graph ist eine Fläche. Beide Beispiele kommen wieder: Funktionen der Zeit beim Wurf (Schritt 4), die Landschaft bei den partiellen Ableitungen (Schritt 5).]
 
-== Die Steigung einer Geraden
+== 2 · Die Steigung einer Geraden
 
 #slide(composer: (1.3fr, 1fr))[
   #image("figures/line_slope.svg", width: 100%)
@@ -151,83 +154,156 @@
   $ "Steigung" = "nach oben" / "nach rechts" $
 ]
 
-#speaker-note[Das kennen alle: zwei Punkte nehmen, «nach oben durch nach rechts». Positiv: steigt, negativ: fällt, null: flach. Diese Folie ist der Anker für den ganzen Vortrag: Die Ableitung ist die Steigung der Tangente, und der Computer rechnet später genau so, mit der Steigung aus zwei nahen Punkten.]
+#speaker-note[Das kennen alle: zwei Punkte nehmen, «nach oben durch nach rechts». Positiv: steigt, negativ: fällt, null: flach. Bei einer Geraden ist die Steigung überall gleich.]
 
-== Die Ableitung = Steigung der Tangente
+== 2 · Die Steigung einer Kurve
 
-#slide(composer: (1.4fr, 1fr))[
-  #image("figures/derivative_slope.svg", width: 100%)
+#slide(composer: (1.6fr, 1fr))[
+  #image("figures/hiking_profile.svg", width: 100%)
 ][
   #set align(horizon)
-  #ort[$u'(x)$] = Steigung der Tangente
+  Steigung an einer Stelle \ = Steigung der *Tangente*
 
-  #v(0.4em)
-  - #ort[$u' > 0$]: steigt
-  - #ort[$u' < 0$]: fällt
-  - #ort[$u' = 0$]: flach
+  #v(0.5em)
+  #box(stroke: red + 3pt, radius: 50%, inset: 0.7em)[#text(size: 22pt, weight: "bold")[12 %]]
+  #h(0.3em) #text(size: 16pt)[entspricht Steigung 0.12]
 ]
 
-#speaker-note[Die Tangente berührt die Kurve und hat dort dieselbe Richtung. Ihre Steigung heisst Ableitung: Wie stark ändert sich u, wenn ich ein kleines Stück nach rechts gehe? Das gilt für glatte Kurven. Bei einem Knick gibt es keine eindeutige Tangente. Falls jemand fragt: Die Animation «Hineinzoomen» auf der Website zeigt, dass glatte Kurven aus der Nähe wie eine Gerade aussehen, ein Knick oder eine Weierstrass-Funktion aber nicht.]
+#speaker-note[Profil einer Bergstrasse: Die Steigung ändert sich von Stelle zu Stelle. An jeder Stelle nimmt man die Tangente, die Gerade, die die Kurve dort berührt, und ihre Steigung. Das Verkehrsschild «12 %» kennen alle aus den Alpen: 12 m nach oben auf 100 m nach rechts.]
 
-== Ableitung nach der Zeit
+== 2 · Warum schreibt man $(d f) / (d x)$?
 
-#align(center, image("figures/derivative_motion.svg", height: 6cm))
+#grid(
+  columns: (1fr, 1fr, 1fr),
+  gutter: 0.5em,
+  image("figures/delta_1.svg", width: 100%),
+  uncover("2-")[#image("figures/delta_2.svg", width: 100%)],
+  uncover("3-")[#image("figures/delta_3.svg", width: 100%)],
+)
 
-#align(center)[
-  #zeit[$h'(t)$ = *Geschwindigkeit*] #h(2em) #zeit[$h''(t)$ = *Beschleunigung*]
-  #h(2em) #animation("ball.html")[Animation: Ball]
+#uncover("4-")[
+  #align(center)[
+    #boxed[$Delta$ wird winzig → $d$: #h(0.5em) $ort((d f) / (d x)) = ort(f'(x)) = $ Steigung der Tangente]
+    #h(1em) #animation("ableitung.html")[Animation]
+  ]
 ]
 
-#speaker-note[Ein Ball wird senkrecht nach oben geworfen, seine Höhe h(t) ist eine Funktion der Zeit. Wie schnell ändert sich die Höhe? Das ist die Geschwindigkeit (der Tacho). Wie schnell ändert sich die Geschwindigkeit? Das ist die Beschleunigung. Die zweite Ableitung ist einfach die Ableitung der Ableitung.]
+#speaker-note[Zwei Punkte auf der Kurve, Steigungsdreieck wie bei der Geraden: Δf durch Δx. Jetzt schieben wir den zweiten Punkt immer näher: Die Sekante dreht sich zur Tangente. Ein «unendlich kleines Δ» schreibt man d. Darum df/dx. Oft schreibt man kürzer f'(x), vielleicht habt ihr das schon gesehen. Das gilt für glatte Kurven, bei einem Knick gibt es keine eindeutige Tangente (Zusatz-Animation «Hineinzoomen»).]
 
-== Ableitung nach dem Ort: Krümmung
+== 2 · Vielleicht schon gesehen
 
-#slide(composer: (1.5fr, 1fr))[
-  #image("figures/curvature.svg", width: 100%)
+#slide(composer: (1.2fr, 1fr))[
+  #image("figures/x_squared.svg", width: 100%)
 ][
   #set align(horizon)
-  #ort[$u''$] = Krümmung
+  $ f(x) = x^2 quad => quad ort(f'(x) = 2 x) $
 
-  #v(0.4em)
-  - Hügel: #ort[$u'' < 0$]
-  - Tal: #ort[$u'' > 0$]
+  #v(0.5em)
+  - #ort[$f' > 0$]: steigt
+  - #ort[$f' < 0$]: fällt
+  - #ort[$f' = 0$]: flach
 ]
 
-#speaker-note[u'' sagt, wie sich die Steigung ändert, also wie die Kurve gebogen ist. Fahrrad über einen Hügel: erst bergauf (Steigung positiv), oben flach, dann bergab. Die Steigung nimmt ab, also ist u'' < 0. Je stärker gebogen, desto grösser |u''|.]
+#speaker-note[Für alle, die Ableitungen schon kennen. Wer nicht: Man kann es an den Tangenten ablesen, bei x = 0 flach, bei x = 1.5 Steigung 3, bei x = −1 Steigung −2. Ausrechnen müssen wir heute nichts.]
 
-== Zwei Variablen: Ort und Zeit
+== 3 · Die zweite Ableitung: Krümmung
 
-#align(center)[$u(#ort[$x$], #zeit[$t$])$ = Auslenkung am #ort[Ort $x$] zur #zeit[Zeit $t$]]
+#slide(composer: (1.6fr, 1fr))[
+  #image("figures/profile_curvature.svg", width: 100%)
+][
+  #set align(horizon)
+  Zweimal ableiten:
+  $ ort((d^2 f) / (d x^2)) = ort(f''(x)) $
 
-#align(center, image("figures/partial_derivatives.svg", height: 6.5cm))
+  #v(0.3em)
+  Wie ändert sich die Steigung? \ → *Krümmung*
+]
 
-#speaker-note[Links ein Foto (die Zeit steht still, nur der Ort ändert sich), rechts ein einzelner Punkt im Lauf der Zeit (der Ort ist fest).]
+#speaker-note[Auf dem Hügel: erst bergauf, oben flach, dann bergab. Die Steigung nimmt ab, also f'' < 0. Im Tal nimmt die Steigung zu, f'' > 0. Gerade Strasse: f'' = 0. Bei x² ist f'' = 2: überall nach oben gekrümmt. Die Schreibweise d²f/dx² heisst einfach «zweimal ableiten», d/dx(df/dx).]
 
-== Partielle Ableitungen
+== 4 · Eine Gleichung: gesucht ist eine Zahl
+
+#slide(composer: (1fr, 1fr))[
+  #image("figures/x_squared_equals_4.svg", width: 100%)
+][
+  #set align(horizon)
+  $ x^2 = 4 $
+
+  Gesucht: eine *Zahl* $x$
+
+  #v(0.3em)
+  → $x = 2$ oder $x = -2$
+]
+
+#speaker-note[Das kennen alle aus der Algebra. Wichtig für gleich: Eine Gleichung kann mehrere Lösungen haben.]
+
+== 4 · Eine Differentialgleichung: gesucht ist eine Funktion
+
+#slide(composer: (1.3fr, 1fr))[
+  #image("figures/throws.svg", width: 100%)
+][
+  #set align(horizon)
+  $ zeit(h''(t)) = -9.81 $
+
+  #zeit[$h'$ = Geschwindigkeit] \
+  #zeit[$h''$ = Beschleunigung]
+
+  #v(0.4em)
+  Gesucht: eine *Funktion* $h(t)$ \
+  → viele Lösungen! \ Man braucht den *Start*.
+
+  #v(0.3em)
+  #animation("wurf.html")[Animation: Wurf]
+]
+
+#speaker-note[Ein Ball wird geworfen, h(t) ist seine Höhe zur Zeit t. Ableitung nach der Zeit: Wie schnell ändert sich die Höhe? Das ist die Geschwindigkeit. Zweite Ableitung: die Beschleunigung. Newton sagt: Die Beschleunigung ist immer −9.81 m/s². Welche Funktion erfüllt das? Alle Wurfparabeln (grau)! Welche es ist, hängt vom Start ab: Höhe und Geschwindigkeit beim Abwurf. Eine Gleichung, in der eine unbekannte Funktion und ihre Ableitungen vorkommen, heisst Differentialgleichung. Optional mündlich: f' = f, «wächst proportional zu sich selbst» (Zinsen, Bakterien).]
+
+== 5 · Zwei Variablen: die Landkarte
+
+#slide(composer: (1fr, 1.1fr))[
+  #image("figures/topo_map.svg", width: 100%)
+][
+  #set align(horizon)
+  Höhe $h(x, y)$
+
+  #v(0.3em)
+  #ort[$(partial h) / (partial x)$]: Steigung Richtung Osten \
+  $(partial h) / (partial y)$: Steigung Richtung Norden
+
+  #v(0.5em)
+  #boxed[$partial$: ableiten, die andere Variable bleibt fest]
+
+  #v(0.3em)
+  #animation("karte.html")[Animation: Karte]
+]
+
+#speaker-note[Dieselbe Landschaft wie am Anfang, jetzt als Karte mit Höhenlinien wie auf einer Landeskarte. Wenn ich nach Osten gehe, ändert sich nur x, y bleibt fest: Das ist eine ganz normale Ableitung, aber weil es zwei Variablen gibt, schreibt man ∂ («d rund») statt d.]
+
+== 5 · Die Saite als Film: Ort und Zeit
 
 #slide(composer: (1fr, 1.2fr))[
   #image("figures/space_time.svg", width: 100%)
   #align(center, animation("raumzeit.html")[Animation: Raum-Zeit-Bild])
 ][
   #set align(horizon)
+  $u(#ort[$x$], #zeit[$t$])$ = Auslenkung am #ort[Ort $x$] zur #zeit[Zeit $t$]
+
+  #v(0.3em)
   #table(
     columns: (auto, auto),
     stroke: none,
-    inset: 0.55em,
+    inset: 0.5em,
     align: horizon,
     fill: (_, row) => if row == 0 { mint } else { mint.lighten(70%) },
-    [#zeit[*nach der Zeit*]], [#ort[*nach dem Ort*]],
-    zeit[$(partial u) / (partial t)$ Geschwindigkeit], ort[$(partial u) / (partial x)$ Steigung],
-    zeit[$(partial^2 u) / (partial t^2)$ *Beschleunigung*], ort[$(partial^2 u) / (partial x^2)$ *Krümmung*],
+    [#ort[*nach dem Ort*]], [#zeit[*nach der Zeit*]],
+    ort[$(partial u) / (partial x)$ Steigung], zeit[$(partial u) / (partial t)$ Geschwindigkeit],
+    ort[$(partial^2 u) / (partial x^2)$ *Krümmung*], zeit[$(partial^2 u) / (partial t^2)$ *Beschleunigung*],
   )
-
-  #v(0.5em)
-  $partial$: ableiten, die andere Variable bleibt fest
 ]
 
-#speaker-note[Auf jeder Linie im Raum-Zeit-Bild ist u wieder eine ganz normale Funktion einer Variablen, die wir ableiten können wie eben. Das Zeichen ∂ («d rund») heisst nur: nach dieser Variablen ableiten, die andere bleibt fest. In der Animation kann man x_0 verschieben: Die Tangente im Foto (blau) hat die Steigung ∂u/∂x, die Tangente in der Zeitkurve (rot) die Steigung ∂u/∂t, also die Geschwindigkeit des Punktes.]
+#speaker-note[Jedes Bild des Films ist ein Foto der Saite. Übereinander gestapelt ergibt das eine Landschaft über der (x, t)-Ebene (Farbe = Auslenkung). Waagrechte Linie (blau): ein Foto, Zeit fest, Ableitung nach x = Steigung und Krümmung wie in Schritt 2 und 3. Senkrechte Linie (rot): ein Punkt im Lauf der Zeit, Ort fest, Ableitung nach t = Geschwindigkeit und Beschleunigung wie beim Wurf in Schritt 4.]
 
-== Die Wellengleichung
+== 6 · Die Wellengleichung
 
 #align(center)[
   #box(fill: mint.lighten(50%), inset: 0.8em, radius: 8pt)[
@@ -239,9 +315,9 @@
 
 #align(center, image("figures/wave_equation_forces.svg", height: 5cm))
 
-#speaker-note[In Worten: Jedes Stück der Saite wird beschleunigt, und zwar umso stärker, je mehr die Saite dort gebogen ist. Hügel: nach unten, Tal: nach oben. Das ist Newtons F = m a für jedes kleine Stück. Rückblick auf die Ziel-Folie: Jetzt ist die Gleichung ein Satz. Wer jetzt noch nicht alles verstanden hat: kein Problem, die Chladni-Figuren gehen auch ohne Formeln.]
+#speaker-note[Eine Differentialgleichung, diesmal für eine Funktion von zwei Variablen. In Worten: Jedes Stück der Saite wird beschleunigt, und zwar umso stärker, je mehr die Saite dort gebogen ist. Hügel: nach unten, Tal: nach oben. Das ist Newton wie beim Wurf, aber für jedes kleine Stück der Saite. Und wie beim Wurf braucht man Zusatzinformation: Die Enden der Saite sind fest, und man muss wissen, wie sie am Anfang aussieht. Das kommt bei den stehenden Wellen wieder.]
 
-== Was bedeutet $c$?
+== 6 · Was bedeutet $c$?
 
 #slide(composer: (1fr, 1fr))[
   #set align(horizon)
@@ -262,6 +338,36 @@
 ]
 
 #speaker-note[Dieselbe Gleichung beschreibt (in 2D oder 3D) Schall, Licht, Erdbeben, Wasserwellen. Nur c ist anders.]
+
+== 7 · Zusammenfassung
+
+#slide(composer: (1fr, 1fr))[
+  #set text(size: 18pt)
+  #table(
+    columns: (auto, auto),
+    stroke: none,
+    inset: 0.5em,
+    align: horizon,
+    fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
+    [*Zeichen*], [*Bedeutung*],
+    ort[$(d f) / (d x) = f'(x)$], ort[Steigung der Tangente],
+    ort[$(d^2 f) / (d x^2) = f''(x)$], ort[Krümmung],
+    zeit[$h''(t)$], zeit[Beschleunigung],
+    [$partial$], [ableiten, die andere Variable fest],
+    [Differentialgleichung], [gesucht ist eine Funktion],
+  )
+][
+  #set align(horizon)
+  #box(fill: mint.lighten(50%), inset: 0.6em, radius: 8pt)[
+    #set text(size: 24pt)
+    $ zeit((partial^2 u) / (partial t^2)) = c^2 ort((partial^2 u) / (partial x^2)) $
+  ]
+
+  #v(0.6em)
+  Meistens gibt es *keine Formel* für die Lösung \ → der *Computer* rechnet
+]
+
+#speaker-note[Zurück zur Ziel-Folie: Jetzt können wir die Gleichung lesen. Und die Brücke zum zweiten Teil: Für die Saite kann man die Lösung von Hand finden, für eine Platte mit Schraube, eine Geige oder ein Erdbeben nicht.]
 
 == Eine Gleichung aus dem 18. Jahrhundert
 

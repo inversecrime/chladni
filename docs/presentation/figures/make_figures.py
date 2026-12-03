@@ -145,6 +145,206 @@ def seismic():
     print("saved figures/seismic.png")
 
 
+def temperature_day():
+    """An ordinary function of time: temperature over one day."""
+    t = np.linspace(0, 24, 300)
+    temperature = 12 + 7 * np.sin(2 * np.pi * (t - 9) / 24)
+    fig, ax = plt.subplots(figsize=(6, 3.6))
+    ax.plot(t, temperature, color=DARK, lw=3)
+    ax.set_xlabel("Zeit $t$ [h]", color=RED)
+    ax.set_ylabel("Temperatur $T(t)$ [°C]")
+    ax.set_xticks([0, 6, 12, 18, 24])
+    ax.set_xlim(0, 24)
+    ax.set_ylim(0, 22)
+    save(fig, "temperature_day.svg")
+
+
+def mountain(x, y):
+    """A small mountain range: three smooth hills (heights in km)."""
+    return (1.6 * np.exp(-((x - 0.3) ** 2 + (y - 0.2) ** 2) / 0.5)
+            + 1.1 * np.exp(-((x + 1.0) ** 2 + (y + 0.7) ** 2) / 0.35)
+            + 0.8 * np.exp(-((x - 1.1) ** 2 + (y + 1.0) ** 2) / 0.25))
+
+
+TERRAIN = matplotlib.colors.LinearSegmentedColormap.from_list(
+    "terrain_muted", ["#7FB069", "#C8D5A0", "#C9A26B", "#8C6A4F", "#F4F1EC"])
+
+
+def mountain_3d():
+    """A function of two variables as a 3D surface: the height of a landscape h(x, y)."""
+    x = np.linspace(-2, 2, 160)
+    X, Y = np.meshgrid(x, x)
+    H = mountain(X, Y)
+    fig = plt.figure(figsize=(6, 4.4))
+    ax = fig.add_subplot(projection="3d")
+    ax.plot_surface(X, Y, H, cmap=TERRAIN, rstride=2, cstride=2, linewidth=0, antialiased=True)
+    ax.set_xlabel("$x$ (Osten)")
+    ax.set_ylabel("$y$ (Norden)")
+    ax.set_zlabel("Höhe $h(x, y)$")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_zticks([])
+    ax.view_init(elev=32, azim=-55)
+    ax.set_box_aspect((1, 1, 0.45))
+    fig.savefig(HERE / "mountain_3d.png", dpi=220, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    print("saved figures/mountain_3d.png")
+
+
+def road(x):
+    """Height profile of a mountain road (km over km)."""
+    return 1.2 + 0.8 * np.sin(0.9 * x) + 0.25 * x
+
+
+def road_derivative(x):
+    return 0.72 * np.cos(0.9 * x) + 0.25
+
+
+def hiking_profile():
+    """Slope of a curve = slope of its tangent, on the profile of a mountain road."""
+    x = np.linspace(0, 8, 400)
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    ax.fill_between(x, 0, road(x), color=MINT, alpha=0.5, lw=0)
+    ax.plot(x, road(x), color=BLUE, lw=3)
+    for x0, label in [(0.6, "steil"), (2.06, "flach"), (4.0, "bergab")]:
+        mask = np.abs(x - x0) < 0.7
+        ax.plot(x[mask], road(x0) + road_derivative(x0) * (x[mask] - x0), color=DARK, lw=1.8, ls="--")
+        ax.plot([x0], [road(x0)], "o", color=DARK, ms=7)
+        ax.text(x0, road(x0) + 0.35, label, ha="center", fontsize=13)
+    ax.set_xlabel("Strecke $x$")
+    ax.set_ylabel("Höhe $f(x)$")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_xlim(0, 8)
+    ax.set_ylim(0, 3.6)
+    save(fig, "hiking_profile.svg")
+
+
+def delta_steps():
+    """Secant with slope triangle Δf/Δx for shrinking Δx; the last panel is the tangent df/dx."""
+    x = np.linspace(0, 5, 400)
+    x0 = 0.5
+    for k, dx in enumerate([2.2, 0.9, None], start=1):
+        fig, ax = plt.subplots(figsize=(3.8, 3.2))
+        ax.plot(x, road(x), color=BLUE, lw=3)
+        ax.plot([x0], [road(x0)], "o", color=DARK, ms=7, zorder=5)
+        if dx is not None:
+            x1 = x0 + dx
+            slope = (road(x1) - road(x0)) / dx
+            line = np.array([x0 - 0.8, x1 + 0.6])
+            ax.plot(line, road(x0) + slope * (line - x0), color=BLUE_LIGHT, lw=2)
+            ax.plot([x1], [road(x1)], "o", color=DARK, ms=7, zorder=5)
+            ax.plot([x0, x1, x1], [road(x0), road(x0), road(x1)], color=DARK, lw=1.3, ls="--")
+            ax.text((x0 + x1) / 2, road(x0) - 0.28, r"$\Delta x$", ha="center", fontsize=15)
+            ax.text(x1 + 0.08, (road(x0) + road(x1)) / 2, r"$\Delta f$", va="center", fontsize=15)
+            ax.set_title(rf"$\Delta f / \Delta x = {slope:.2f}$", fontsize=15, color=BLUE)
+        else:
+            line = np.array([x0 - 1.2, x0 + 1.5])
+            ax.plot(line, road(x0) + road_derivative(x0) * (line - x0), color=DARK, lw=2)
+            ax.set_title(rf"$df / dx = {road_derivative(x0):.2f}$", fontsize=15, color=BLUE)
+        ax.set_xlim(0, 4.5)
+        ax.set_ylim(0.6, 3.4)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        save(fig, f"delta_{k}.svg")
+
+
+def x_squared():
+    """f(x) = x^2 and its tangents: the slope at x is 2x."""
+    x = np.linspace(-2.2, 2.2, 300)
+    fig, ax = plt.subplots(figsize=(5, 3.6))
+    ax.plot(x, x**2, color=BLUE, lw=3)
+    for x0, (dx, dy, ha) in [(-1, (0.2, 0.05, "left")), (0, (0.0, 0.35, "center")), (1.5, (0.25, -0.35, "left"))]:
+        line = np.linspace(x0 - 0.8, x0 + 0.8, 2)
+        ax.plot(line, x0**2 + 2 * x0 * (line - x0), color=DARK, lw=1.8, ls="--")
+        ax.plot([x0], [x0**2], "o", color=DARK, ms=7)
+        ax.text(x0 + dx, x0**2 + dy, f"Steigung {2 * x0:g}", fontsize=12, color=BLUE, ha=ha)
+    ax.axhline(0, color=GRAY, lw=0.8)
+    ax.axvline(0, color=GRAY, lw=0.8)
+    ax.set_ylim(-0.8, 4.8)
+    ax.set_xlabel("$x$")
+    ax.set_ylabel("$f(x) = x^2$")
+    ax.set_yticks([])
+    save(fig, "x_squared.svg")
+
+
+def profile_curvature():
+    """Second derivative on the road profile: hill (f'' < 0) and valley (f'' > 0)."""
+    x = np.linspace(0, 8, 400)
+    second = -0.648 * np.sin(0.9 * x)
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    ax.fill_between(x, 0, road(x), color=MINT, alpha=0.5, lw=0)
+    ax.plot(x, road(x), color=BLUE, lw=3)
+    hill, valley = np.pi / 2 / 0.9, 3 * np.pi / 2 / 0.9
+    ax.text(hill, road(hill) + 0.3, "Hügel: $f'' < 0$", ha="center", color=BLUE, fontsize=14)
+    ax.text(valley, road(valley) - 0.55, "Tal: $f'' > 0$", ha="center", color=BLUE, fontsize=14)
+    ax.set_xlabel("Strecke $x$")
+    ax.set_ylabel("Höhe $f(x)$")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_xlim(0, 8)
+    ax.set_ylim(0, 3.6)
+    save(fig, "profile_curvature.svg")
+
+
+def x_squared_equals_4():
+    """An ordinary equation: x^2 = 4 has the two solutions x = -2 and x = 2."""
+    x = np.linspace(-3, 3, 300)
+    fig, ax = plt.subplots(figsize=(5, 3.6))
+    ax.plot(x, x**2, color=BLUE, lw=3)
+    ax.axhline(4, color=DARK, lw=1.5, ls="--")
+    ax.plot([-2, 2], [4, 4], "o", color=DARK, ms=9, zorder=5)
+    for s in [-2, 2]:
+        ax.plot([s, s], [0, 4], color=DARK, lw=1, ls=":")
+    ax.set_xticks([-2, 0, 2])
+    ax.set_yticks([0, 4])
+    ax.set_ylim(0, 7)
+    ax.set_xlabel("$x$")
+    ax.text(0, 4.35, "$x^2 = 4$", ha="center", fontsize=15)
+    save(fig, "x_squared_equals_4.svg")
+
+
+def throws():
+    """Many solutions of h''(t) = -9.81: throws with different start height and speed."""
+    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    t = np.linspace(0, 3.2, 400)
+    for h0, v0 in [(0, 8), (0, 12), (5, 4), (10, 0), (2, 14), (15, 6)]:
+        h = h0 + v0 * t - 4.905 * t**2
+        mask = h >= 0
+        ax.plot(t[mask], h[mask], color=GRAY, lw=1.8)
+    h = 2 + 10 * t - 4.905 * t**2
+    mask = h >= 0
+    ax.plot(t[mask], h[mask], color=DARK, lw=3.5)
+    ax.set_xlabel("Zeit $t$ [s]", color=RED)
+    ax.set_ylabel("Höhe $h(t)$ [m]")
+    ax.set_xlim(0, 3.2)
+    ax.set_ylim(0, 20)
+    save(fig, "throws.svg")
+
+
+def topo_map():
+    """The mountain as a map with contour lines; partial derivatives = slope towards east / north."""
+    x = np.linspace(-2, 2, 300)
+    X, Y = np.meshgrid(x, x)
+    H = mountain(X, Y)
+    fig, ax = plt.subplots(figsize=(4.6, 4.4))
+    ax.imshow(H, extent=(-2, 2, -2, 2), origin="lower", cmap=TERRAIN)
+    ax.contour(X, Y, H, levels=np.arange(0.1, 2.0, 0.15), colors=DARK, linewidths=0.6)
+    p = np.array([-0.2, -0.3])
+    ax.annotate("", xy=p + [0.9, 0], xytext=p, arrowprops=dict(arrowstyle="-|>", color=BLUE, lw=3))
+    ax.annotate("", xy=p + [0, 0.9], xytext=p, arrowprops=dict(arrowstyle="-|>", color=DARK, lw=3))
+    ax.plot(*p, "o", color=DARK, ms=9)
+    ax.text(p[0] + 0.95, p[1] - 0.05, r"$\partial h/\partial x$", color=BLUE, fontsize=16, va="center",
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
+    ax.text(p[0] - 0.1, p[1] + 1.0, r"$\partial h/\partial y$", color=DARK, fontsize=16, ha="center",
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=1))
+    ax.set_xlabel("$x$ (Osten)")
+    ax.set_ylabel("$y$ (Norden)")
+    ax.set_xticks([])
+    ax.set_yticks([])
+    save(fig, "topo_map.svg")
+
+
 def function_graph():
     """Reminder: a function is a graph. The string at one moment is the graph of u(x)."""
     x = np.linspace(0, 1, 300)
@@ -660,6 +860,15 @@ if __name__ == "__main__":
     echolocation()
     seismic()
     function_graph()
+    temperature_day()
+    mountain_3d()
+    hiking_profile()
+    delta_steps()
+    x_squared()
+    profile_curvature()
+    x_squared_equals_4()
+    throws()
+    topo_map()
     line_slope()
     derivative_slope()
     derivative_motion()

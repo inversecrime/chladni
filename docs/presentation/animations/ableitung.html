@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Warum df/dx?": Sekante wird Tangente. Auf dem Graphen von f liegen der feste Punkt P (bei x0) und ein zweiter Punkt Q (bei x0 + Δx).
+     Die Steigung der Sekante ist Δf / Δx. Δx schrumpft von 3 auf 0.001 (exponentiell, ca. 6 s, dann bleibt es stehen).
+     Ist Δx winzig, sieht man die Tangente, und aus Δf / Δx wird df/dx = f′(x). Ist das Dreieck zu klein, zeigt eine Lupe den Ausschnitt um P.
+     P kann mit Maus oder Finger entlang der Kurve gezogen werden.
+     Tasten: Leertaste = Pause/Weiter, R = Neustart, Pfeil links/rechts = Δx von Hand ändern. -->
+<title>Ableitung</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  select { font: inherit; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); touch-action: none; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../index.html">← Übersicht</a>
+  <label>Funktion <select id="fsel"><option value="berg">Bergstrasse</option><option value="par">Parabel</option></select></label>
+  <button id="restart">Neustart</button>
+  <button id="play">Pause</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", RED_LIGHT = "#E8708A", BLUE = "#1F6F8B", BLUE_LIGHT = "#5FA3BC", GRAY = "#9AA5AA", GREEN = "#3A9A8F";
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+
+const FUNS = {
+  berg: { f: x => 1.2 + 0.8 * Math.sin(0.9 * x) + 0.25 * x, df: x => 0.72 * Math.cos(0.9 * x) + 0.25, xmin: 0, xmax: 8, ymin: 0.3, ymax: 4.4, x0: 0.5 },
+  par:  { f: x => x * x / 4, df: x => x / 2, xmin: -4, xmax: 4, ymin: -0.4, ymax: 4.4, x0: -2 },
+};
+const DX0 = 3, DX1 = 0.001, TDUR = 6, TANGENT_BELOW = 0.02;
+let fun = FUNS.berg, x0 = fun.x0, t = 0, playing = true, last = null, dragging = false;
+const dxOf = tt => DX0 * Math.exp(Math.log(DX1 / DX0) * Math.min(tt, TDUR) / TDUR);
+const fmt = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+
+function layout() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const L = 90, R = W - 50, T = 160, B = H - 60;
+  return { W, H, L, R, T, B,
+    px: x => L + (x - fun.xmin) / (fun.xmax - fun.xmin) * (R - L),
+    py: y => B - (y - fun.ymin) / (fun.ymax - fun.ymin) * (B - T),
+    xp: p => fun.xmin + (p - L) / (R - L) * (fun.xmax - fun.xmin) };
+}
+function label(text, x, y, color, size, align) {
+  ctx.font = "bold " + size + "px Inter, system-ui, sans-serif"; ctx.fillStyle = color; ctx.textAlign = align || "center"; ctx.fillText(text, x, y);
+}
+function line(x0_, y0_, x1_, y1_, color, w, dash) {
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+  ctx.beginPath(); ctx.moveTo(x0_, y0_); ctx.lineTo(x1_, y1_); ctx.stroke(); ctx.setLineDash([]);
+}
+function dot(x, y, r, fill, stroke) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill();
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
+}
+
+function draw() {
+  const g = layout(), { W, H, L, R, T, B, px, py } = g;
+  ctx.clearRect(0, 0, W, H);
+  const f = fun.f, df = fun.df;
+  const dx = dxOf(t);
+  x0 = Math.max(fun.xmin, Math.min(x0, fun.xmax - dx));
+  const x1 = x0 + dx, y0 = f(x0), y1 = f(x1);
+  const slope = (y1 - y0) / dx, tiny = dx < TANGENT_BELOW;
+
+  // Achsen
+  line(L, B, R, B, GRAY, 2); line(L, T, L, B, GRAY, 2);
+  label("x", R, B + 34, DARK, 22, "right"); label("f(x)", L + 8, T - 8, DARK, 22, "left");
+
+  // Kurve, Sekante/Tangente innerhalb des Bildes
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T - 20, R - L, B - T + 20); ctx.clip();
+  ctx.strokeStyle = BLUE; ctx.lineWidth = 5; ctx.beginPath();
+  for (let i = 0; i <= 300; i++) { const x = fun.xmin + (fun.xmax - fun.xmin) * i / 300; i ? ctx.lineTo(px(x), py(f(x))) : ctx.moveTo(px(x), py(f(x))); }
+  ctx.stroke();
+  const m = tiny ? df(x0) : slope;                 // Steigung der gezeichneten Geraden
+  const ya = y0 + m * (fun.xmin - x0), yb = y0 + m * (fun.xmax - x0);
+  line(px(fun.xmin), py(ya), px(fun.xmax), py(yb), tiny ? DARK : BLUE_LIGHT, tiny ? 4 : 4);
+  ctx.restore();
+
+  // Steigungsdreieck (nur wenn gross genug)
+  const triW = px(x1) - px(x0);
+  if (!tiny && triW > 6) {
+    line(px(x0), py(y0), px(x1), py(y0), DARK, 3, [8, 6]);
+    line(px(x1), py(y0), px(x1), py(y1), DARK, 3, [8, 6]);
+    if (triW > 45) {
+      label("Δx", (px(x0) + px(x1)) / 2, py(y0) + (y1 >= y0 ? 30 : -14), DARK, 26);
+      label("Δf", px(x1) + 12, (py(y0) + py(y1)) / 2 + 9, DARK, 26, "left");
+    }
+  }
+  dot(px(x0), py(y0), 9, DARK);
+  dot(px(x1), py(y1), 8, "#fff", BLUE_LIGHT);
+
+  // Lupe, wenn das Dreieck zu klein ist
+  if (triW < 60) {
+    const cx = W - 190, cy = T + 130, r = 110;
+    const zx = 100 / Math.max(triW, 0.3);       // Vergroesserung so, dass Δx etwa 140 px breit wird
+    const sx = (px(1) - px(0)) * zx, sy = (py(0) - py(1)) * zx;
+    const mx = x => cx + (x - x0) * sx - 55, my = y => cy - (y - y0) * sy;   // P links von der Mitte
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = BLUE; ctx.lineWidth = 5; ctx.beginPath();
+    for (let i = -40; i <= 40; i++) { const x = x0 + i * dx * 0.12; i > -40 ? ctx.lineTo(mx(x), my(f(x))) : ctx.moveTo(mx(x), my(f(x))); }
+    ctx.stroke();
+    const ma = tiny ? df(x0) : slope;
+    line(cx - 200, my(y0 + ma * ((cx - 200 + 55 - cx) / sx)), cx + 200, my(y0 + ma * ((cx + 200 + 55 - cx) / sx)), tiny ? DARK : BLUE_LIGHT, 4);
+    if (!tiny) {
+      line(mx(x0), my(y0), mx(x1), my(y0), DARK, 3, [8, 6]);
+      line(mx(x1), my(y0), mx(x1), my(y1), DARK, 3, [8, 6]);
+      label("Δx", (mx(x0) + mx(x1)) / 2, my(y0) + 28, DARK, 24);
+      label("Δf", mx(x1) + 8, (my(y0) + my(y1)) / 2 + 8, DARK, 24, "left");
+    }
+    dot(mx(x0), my(y0), 8, DARK);
+    dot(mx(x1), my(y1), 7, "#fff", BLUE_LIGHT);
+    ctx.restore();
+    ctx.strokeStyle = DARK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px(x0), py(y0), 18, 0, 2 * Math.PI); ctx.stroke();
+    label("Lupe", cx, cy - r - 12, DARK, 20);
+  }
+
+  // Anzeige oben
+  if (tiny) {
+    label("df/dx = f′(x) = " + fmt(df(x0)), 40, 58, DARK, 44, "left");
+    label("Δ wird winzig → d", 40, 100, DARK, 26, "left");
+  } else {
+    label("Δf / Δx = " + fmt(slope), 40, 58, BLUE, 44, "left");
+    label("Δx = " + dx.toFixed(dx < 0.1 ? 3 : 2), 40, 100, GRAY, 26, "left");
+  }
+}
+
+function frame(now) {
+  if (last !== null && playing && !dragging) t = Math.min(TDUR, t + (now - last) / 1000);
+  last = now; draw(); requestAnimationFrame(frame);
+}
+
+// Maus / Touch: P entlang der Kurve ziehen
+function moveTo(e) { const r = canvas.getBoundingClientRect(); x0 = layout().xp(e.clientX - r.left); }
+canvas.addEventListener("pointerdown", e => { dragging = true; canvas.setPointerCapture(e.pointerId); moveTo(e); e.preventDefault(); });
+canvas.addEventListener("pointermove", e => { if (dragging) moveTo(e); });
+canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("pointercancel", () => { dragging = false; });
+
+function togglePlay() { playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Weiter"; }
+function restart() { t = 0; playing = true; document.getElementById("play").textContent = "Pause"; }
+document.getElementById("play").onclick = togglePlay;
+document.getElementById("restart").onclick = restart;
+document.getElementById("fsel").onchange = e => { fun = FUNS[e.target.value]; x0 = fun.x0; restart(); e.target.blur(); };
+window.addEventListener("keydown", e => {
+  if (e.key === " ") { togglePlay(); e.preventDefault(); }
+  else if (e.key === "r" || e.key === "R") restart();
+  else if (e.key === "ArrowLeft") { t = Math.max(0, t - 0.25); playing = false; document.getElementById("play").textContent = "Weiter"; e.preventDefault(); }
+  else if (e.key === "ArrowRight") { t = Math.min(TDUR, t + 0.25); playing = false; document.getElementById("play").textContent = "Weiter"; e.preventDefault(); }
+});
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

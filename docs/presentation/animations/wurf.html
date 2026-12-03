@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Animation "Differentialgleichung: der Wurf": h″(t) = −9.81 hat viele Lösungen h(t) = h0 + v0 t − 4.905 t².
+     Die Regler wählen Starthöhe h(0) und Startgeschwindigkeit h′(0); damit ist die Lösung festgelegt (dicke Kurve).
+     Die grauen Kurven sind andere Lösungen derselben Gleichung. Ein Ball läuft in der Zeit entlang der Kurve.
+     Rechts: Geschwindigkeit h′(t) (rot hell) und Beschleunigung h″(t) = −9.81 (rot, konstant).
+     Tasten: Leertaste = Pause/Weiter. -->
+<title>Wurf</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; color: #2D373C; font-family: Inter, system-ui, sans-serif; }
+  #bar { display: flex; gap: 1.5em; align-items: center; padding: 0.5em 1em; background: #2D373C; color: #fff; font-size: 18px; flex-wrap: wrap; }
+  #bar label { display: flex; gap: 0.4em; align-items: center; }
+  #bar a { color: #A5D7D2; text-decoration: none; }
+  .val { font-weight: bold; min-width: 3.2em; display: inline-block; text-align: right; }
+  button { font: inherit; padding: 0.2em 0.8em; border: 0; border-radius: 4px; background: #D20537; color: #fff; cursor: pointer; }
+  canvas { display: block; width: 100%; height: calc(100% - 48px); }
+</style>
+</head>
+<body>
+<div id="bar">
+  <a href="../index.html">← Übersicht</a>
+  <label>Starthöhe h(0) <input id="h0" type="range" min="0" max="20" step="0.5" value="5"><span class="val" id="h0v"></span> m</label>
+  <label>Startgeschwindigkeit h′(0) <input id="v0" type="range" min="-5" max="20" step="0.5" value="12"><span class="val" id="v0v"></span> m/s</label>
+  <button id="play">Pause</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const DARK = "#2D373C", MINT = "#A5D7D2", RED = "#D20537", RED_LIGHT = "#E8708A", BLUE = "#1F6F8B", BLUE_LIGHT = "#5FA3BC", GRAY = "#9AA5AA", GREEN = "#3A9A8F";
+const G = 9.81, TMAX = 5.2, HMAX = 44;
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const h0In = document.getElementById("h0"), v0In = document.getElementById("v0");
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * ratio;
+  canvas.height = canvas.clientHeight * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resize);
+const FAMILY = [[0, 10], [0, 20], [3, 4], [8, -3], [12, 15], [15, 0], [20, 8], [20, 20], [10, 6]];
+const fmt = (v, d) => (v < -1e-9 ? "−" : "") + Math.abs(v).toFixed(d === undefined ? 1 : d);
+const hOf = (h0, v0, t) => h0 + v0 * t - G / 2 * t * t;
+const tEnd = (h0, v0) => Math.max(0, (v0 + Math.sqrt(v0 * v0 + 2 * G * h0)) / G);
+let tau = 0, playing = true, last = null;
+
+function layout() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const panel = Math.min(470, W * 0.38);
+  const L = 90, R = W - panel - 30, T = 90, B = H - 70;
+  return { W, H, L, R, T, B, panel,
+    px: t => L + t / TMAX * (R - L), py: h => B - h / HMAX * (B - T) };
+}
+function text(s, x, y, color, size, align, bold) {
+  ctx.font = (bold === false ? "" : "bold ") + size + "px Inter, system-ui, sans-serif"; ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.fillText(s, x, y);
+}
+function curve(g, h0, v0, color, w) {
+  const te = tEnd(h0, v0);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.beginPath();
+  for (let i = 0; i <= 120; i++) { const t = te * i / 120; i ? ctx.lineTo(g.px(t), g.py(hOf(h0, v0, t))) : ctx.moveTo(g.px(t), g.py(hOf(h0, v0, t))); }
+  ctx.stroke();
+}
+function arrow(x0, y0, x1, y1, color, width) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 3) return;
+  const head = Math.min(16, len * 0.6), a = Math.atan2(y1 - y0, x1 - x0);
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - head * 0.8 * Math.cos(a), y1 - head * 0.8 * Math.sin(a)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - head * Math.cos(a - 0.4), y1 - head * Math.sin(a - 0.4));
+  ctx.lineTo(x1 - head * Math.cos(a + 0.4), y1 - head * Math.sin(a + 0.4));
+  ctx.closePath(); ctx.fill();
+}
+function draw() {
+  const g = layout(), { W, H, L, R, T, B, panel, px, py } = g;
+  const h0 = parseFloat(h0In.value), v0 = parseFloat(v0In.value);
+  ctx.clearRect(0, 0, W, H);
+  text("Alle diese Kurven erfüllen h″(t) = −9.81. Welche ist es? → Start angeben!", W / 2, 44, DARK, 26, "center");
+
+  // Achsen
+  ctx.strokeStyle = GRAY; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L, B); ctx.lineTo(R, B); ctx.moveTo(L, T - 10); ctx.lineTo(L, B); ctx.stroke();
+  ctx.font = "18px Inter, system-ui, sans-serif"; ctx.fillStyle = GRAY;
+  for (let t = 1; t <= 5; t++) { ctx.textAlign = "center"; ctx.fillText(t, px(t), B + 24); ctx.fillRect(px(t) - 1, B, 2, 6); }
+  for (let h = 10; h <= 40; h += 10) { ctx.textAlign = "right"; ctx.fillText(h, L - 10, py(h) + 6); ctx.fillRect(L - 6, py(h) - 1, 6, 2); }
+  text("Zeit t (s)", (L + R) / 2, B + 56, RED, 24, "center");
+  text("Höhe h (m)", L - 60, T - 16, DARK, 22, "left");
+
+  // andere Loesungen
+  for (const [a, b] of FAMILY) curve(g, a, b, GRAY, 1.5);
+  curve(g, h0, v0, DARK, 6);
+
+  // Ball
+  const te = tEnd(h0, v0), t = Math.min(tau, te), h = hOf(h0, v0, t), v = v0 - G * t;
+  const bx = px(t), by = py(h);
+  arrow(bx + 20, by, bx + 20, by - v * 4, RED_LIGHT, 5);
+  arrow(bx - 20, by, bx - 20, by + G * 4, RED, 5);
+  ctx.beginPath(); ctx.arc(bx, by, 12, 0, 2 * Math.PI); ctx.fillStyle = DARK; ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.stroke();
+
+  // Anzeige rechts
+  const x = R + 50, y = T + 20;
+  text("Zeit t = " + t.toFixed(1) + " s", x, y, RED, 26);
+  text("h(t) = Höhe = " + fmt(h) + " m", x, y + 70, DARK, 24);
+  text("h′(t) = Geschwindigkeit", x, y + 140, RED_LIGHT, 24);
+  text("= " + fmt(v) + " m/s", x, y + 172, RED_LIGHT, 30);
+  text("h″(t) = Beschleunigung", x, y + 240, RED, 24);
+  text("= −9.81 m/s²", x, y + 272, RED, 30);
+  text("Pfeile am Ball:", x, y + 320, GRAY, 18, "left", false);
+  text("hell = Geschwindigkeit, dunkel = Beschleunigung", x, y + 346, GRAY, 18, "left", false);
+}
+function frame(now) {
+  if (last !== null && playing) {
+    tau += (now - last) / 1000;
+    const te = tEnd(parseFloat(h0In.value), parseFloat(v0In.value));
+    if (tau > te + 0.8) tau = 0;
+  }
+  last = now; draw(); requestAnimationFrame(frame);
+}
+function labels() {
+  document.getElementById("h0v").textContent = fmt(parseFloat(h0In.value));
+  document.getElementById("v0v").textContent = fmt(parseFloat(v0In.value));
+}
+h0In.oninput = v0In.oninput = () => { labels(); tau = 0; };
+function togglePlay() { playing = !playing; document.getElementById("play").textContent = playing ? "Pause" : "Weiter"; }
+document.getElementById("play").onclick = togglePlay;
+window.addEventListener("keydown", e => { if (e.key === " ") { togglePlay(); e.preventDefault(); } });
+labels(); resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
