@@ -219,7 +219,7 @@
   #align(center)[
     Bei unendlich kleinem $Delta x$ schreibt man stattdessen $d$:
     #v(0.1em)
-    #text(size: 24pt)[$display(ort((d f) / (d x)))$ #h(0.5em) oder #h(0.5em) $ort(f'(x))$]
+    #text(size: 24pt)[$display(ort((d f) / (d x))) = ort(f'(x))$]
     #animation("ableitung.html")[Animation: Sekante wird Tangente]
   ]
 ]
@@ -395,8 +395,8 @@
     [*Formel*], [*Bedeutung*],
     [$T(zeit(t))$], [Funktion: Temperatur zur Zeit $zeit(t)$],
     [$h(ort(x), ort(y))$], [Funktion von zwei Variablen: Höhe am Ort $(ort(x), ort(y))$],
-    [$display(ort((d f) / (d x)))$ #h(0.3em) oder #h(0.3em) $ort(f'(x))$], [Ableitung, #ort[Steigung der Tangente]],
-    [$display(ort((d^2 f) / (d x^2)))$ #h(0.3em) oder #h(0.3em) $ort(f''(x))$], [zweite Ableitung],
+    [$display(ort((d f) / (d x))) = ort(f'(x))$], [Ableitung, #ort[Steigung der Tangente]],
+    [$display(ort((d^2 f) / (d x^2))) = ort(f''(x))$], [zweite Ableitung],
     [$d$], [Ableitung, wenn es nur eine Richtung gibt],
     [$partial$], [Ableitung in eine von mehreren Richtungen],
     [$display(zeit((partial^2 u) / (partial t^2)))$], zeit[Beschleunigung],
