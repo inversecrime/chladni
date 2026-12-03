@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Animation "Warum df/dx?": Sekante wird Tangente. Auf dem Graphen von f liegen der feste Punkt P (bei x0) und ein zweiter Punkt Q (bei x0 + Δx).
      Die Steigung der Sekante ist Δf / Δx. Δx schrumpft von 3 auf 0.001 (exponentiell, ca. 6 s, dann bleibt es stehen).
-     Ist Δx winzig, sieht man die Tangente, und aus Δf / Δx wird df/dx = f′(x). Ist das Dreieck zu klein, zeigt eine Lupe den Ausschnitt um P.
+     Ist Δx winzig, sieht man die Tangente, und aus Δf / Δx wird df/dx = f′(x) (als Bruch gesetzt).
      P kann mit Maus oder Finger entlang der Kurve gezogen werden.
      Tasten: Leertaste = Pause/Weiter, R = Neustart, Pfeil links/rechts = Δx von Hand ändern. -->
 <title>Ableitung</title>
@@ -67,6 +67,46 @@ function dot(x, y, r, fill, stroke) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke(); }
 }
 
+// Formelsatz auf dem Canvas: Variablen kursiv in einer Serifenschrift (wie in den Folien), Brüche gestapelt.
+// Ein Ausdruck ist eine Liste von Teilen: "Text" (aufrecht), {i: "f"} (kursiv), {frac: [Zähler, Nenner]}.
+const MATH_FONT = "'Latin Modern Math', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif";
+function mathFont(size, italic) { return (italic ? "italic " : "") + size + "px " + MATH_FONT; }
+function mathWidth(parts, size) {
+  let w = 0;
+  for (const p of parts) {
+    if (p.frac) w += Math.max(mathWidth(p.frac[0], size), mathWidth(p.frac[1], size)) + 0.3 * size;
+    else { ctx.font = mathFont(size, typeof p !== "string"); w += ctx.measureText(typeof p === "string" ? p : p.i).width; }
+  }
+  return w;
+}
+// Zeichnet den Ausdruck mit der Grundlinie bei y (Bruchstrich auf Höhe der Mathe-Achse); gibt die Breite zurück.
+function math(parts, x, y, size, color, align) {
+  const width = mathWidth(parts, size);
+  if (align === "center") x -= width / 2; else if (align === "right") x -= width;
+  ctx.fillStyle = ctx.strokeStyle = color; ctx.textAlign = "left";
+  for (const p of parts) {
+    if (p.frac) {
+      const fw = Math.max(mathWidth(p.frac[0], size), mathWidth(p.frac[1], size)) + 0.3 * size, axis = y - 0.3 * size;
+      math(p.frac[0], x + fw / 2, axis - 0.2 * size, size, color, "center");
+      math(p.frac[1], x + fw / 2, axis + 0.85 * size, size, color, "center");
+      ctx.lineWidth = Math.max(1.5, size / 18); ctx.beginPath(); ctx.moveTo(x + 0.08 * size, axis); ctx.lineTo(x + fw - 0.08 * size, axis); ctx.stroke();
+      ctx.fillStyle = color; x += fw;
+    } else {
+      const s = typeof p === "string" ? p : p.i;
+      ctx.font = mathFont(size, typeof p !== "string"); ctx.fillText(s, x, y); x += ctx.measureText(s).width;
+    }
+  }
+  return width;
+}
+// Achse mit Pfeilspitze am Ende
+function arrowAxis(xa, ya, xb, yb, color) {
+  line(xa, ya, xb, yb, color, 2.5);
+  const a = Math.atan2(yb - ya, xb - xa), s = 14;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(xb, yb);
+  ctx.lineTo(xb - s * Math.cos(a - 0.4), yb - s * Math.sin(a - 0.4));
+  ctx.lineTo(xb - s * Math.cos(a + 0.4), yb - s * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+}
+
 function draw() {
   const g = layout(), { W, H, L, R, T, B, px, py } = g;
   ctx.clearRect(0, 0, W, H);
@@ -77,8 +117,10 @@ function draw() {
   const slope = (y1 - y0) / dx, tiny = dx < TANGENT_BELOW;
 
   // Achsen
-  line(L, B, R, B, GRAY, 2); line(L, T, L, B, GRAY, 2);
-  label("x", R, B + 34, DARK, 22, "right"); label("f(x)", L + 8, T - 8, DARK, 22, "left");
+  arrowAxis(L, B, R + 30, B, DARK); arrowAxis(L, B, L, T - 40, DARK);
+  math([{i: "x"}], (L + R) / 2, B + 40, 28, DARK, "center");
+  ctx.save(); ctx.translate(L - 30, (T + B) / 2); ctx.rotate(-Math.PI / 2);
+  math([{i: "f"}, "(", {i: "x"}, ")"], 0, 0, 28, DARK, "center"); ctx.restore();
 
   // Kurve, Sekante/Tangente innerhalb des Bildes
   ctx.save(); ctx.beginPath(); ctx.rect(L, T - 20, R - L, B - T + 20); ctx.clip();
@@ -96,46 +138,19 @@ function draw() {
     line(px(x0), py(y0), px(x1), py(y0), DARK, 3, [8, 6]);
     line(px(x1), py(y0), px(x1), py(y1), DARK, 3, [8, 6]);
     if (triW > 45) {
-      label("Δx", (px(x0) + px(x1)) / 2, py(y0) + (y1 >= y0 ? 30 : -14), DARK, 26);
-      label("Δf", px(x1) + 12, (py(y0) + py(y1)) / 2 + 9, DARK, 26, "left");
+      math(["Δ", {i: "x"}], (px(x0) + px(x1)) / 2, py(y0) + (y1 >= y0 ? 34 : -14), 30, DARK, "center");
+      math(["Δ", {i: "f"}], px(x1) + 12, (py(y0) + py(y1)) / 2 + 10, 30, DARK);
     }
   }
+  if (!tiny) dot(px(x1), py(y1), 8, "#fff", BLUE_LIGHT);
   dot(px(x0), py(y0), 9, DARK);
-  dot(px(x1), py(y1), 8, "#fff", BLUE_LIGHT);
 
-  // Lupe, wenn das Dreieck zu klein ist
-  if (triW < 60) {
-    const cx = W - 190, cy = T + 130, r = 110;
-    const zx = 100 / Math.max(triW, 0.3);       // Vergroesserung so, dass Δx etwa 140 px breit wird
-    const sx = (px(1) - px(0)) * zx, sy = (py(0) - py(1)) * zx;
-    const mx = x => cx + (x - x0) * sx - 55, my = y => cy - (y - y0) * sy;   // P links von der Mitte
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip();
-    ctx.strokeStyle = BLUE; ctx.lineWidth = 5; ctx.beginPath();
-    for (let i = -40; i <= 40; i++) { const x = x0 + i * dx * 0.12; i > -40 ? ctx.lineTo(mx(x), my(f(x))) : ctx.moveTo(mx(x), my(f(x))); }
-    ctx.stroke();
-    const ma = tiny ? df(x0) : slope;
-    line(cx - 200, my(y0 + ma * ((cx - 200 + 55 - cx) / sx)), cx + 200, my(y0 + ma * ((cx + 200 + 55 - cx) / sx)), tiny ? DARK : BLUE_LIGHT, 4);
-    if (!tiny) {
-      line(mx(x0), my(y0), mx(x1), my(y0), DARK, 3, [8, 6]);
-      line(mx(x1), my(y0), mx(x1), my(y1), DARK, 3, [8, 6]);
-      label("Δx", (mx(x0) + mx(x1)) / 2, my(y0) + 28, DARK, 24);
-      label("Δf", mx(x1) + 8, (my(y0) + my(y1)) / 2 + 8, DARK, 24, "left");
-    }
-    dot(mx(x0), my(y0), 8, DARK);
-    dot(mx(x1), my(y1), 7, "#fff", BLUE_LIGHT);
-    ctx.restore();
-    ctx.strokeStyle = DARK; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
-    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px(x0), py(y0), 18, 0, 2 * Math.PI); ctx.stroke();
-    label("Lupe", cx, cy - r - 12, DARK, 20);
-  }
 
   // Anzeige oben
   if (tiny) {
-    label("df/dx = f′(x) = " + fmt(df(x0)), 40, 58, DARK, 44, "left");
-    label("Δ wird winzig → d", 40, 100, DARK, 26, "left");
+    math([{frac: [["d", {i: "f"}], ["d", {i: "x"}]]}, " = ", {i: "f"}, "\u2009′(", {i: "x"}, ") = " + fmt(df(x0))], 40, 90, 42, DARK);
   } else {
-    label("Δf / Δx = " + fmt(slope), 40, 58, BLUE, 44, "left");
-    label("Δx = " + dx.toFixed(dx < 0.1 ? 3 : 2), 40, 100, GRAY, 26, "left");
+    math([{frac: [["Δ", {i: "f"}], ["Δ", {i: "x"}]]}, " = " + fmt(slope)], 40, 90, 42, BLUE);
   }
 }
 
