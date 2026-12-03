@@ -389,28 +389,26 @@
 == Zusammenfassung
 
 #{
-  set text(size: 14pt)
+  set text(size: 18pt)
   set text(top-edge: "bounds", bottom-edge: "bounds")
   table(
-    columns: (1fr, 1.6fr),
+    columns: (1fr, 1.4fr),
     stroke: none,
-    inset: (x: 0.6em, y: 0.2em),
+    inset: (x: 0.6em, y: 0.4em),
     align: horizon,
     fill: (_, row) => if row == 0 { mint } else if calc.odd(row) { mint.lighten(70%) },
     [*Formel*], [*Bedeutung*],
-    [$T(zeit(t))$], [Funktion: Temperatur zur Zeit $zeit(t)$],
-    [$h(ort(x), ort(y))$], [Funktion von zwei Variablen: Höhe am Ort $(ort(x), ort(y))$],
+    [$T(zeit(t))$, #h(0.6em) $h(ort(x), ort(y))$], [Funktionen],
     [$display(ort((d f) / (d x))) = ort(f'(x))$], [Ableitung, #ort[Steigung der Tangente]],
     [$display(ort((d^2 f) / (d x^2))) = ort(f''(x))$], [zweite Ableitung],
-    [$d$], [Ableitung, wenn es nur eine Richtung gibt],
-    [$partial$], [Ableitung in eine von mehreren Richtungen],
     [$display(zeit((partial^2 u) / (partial t^2)))$], zeit[Beschleunigung],
     [$display(ort((partial^2 u) / (partial x^2)))$], ort[Krümmung],
-    [$x^2 - 1 = 0$], [\"Normale\" Gleichung: gesucht ist eine *Zahl*],
-    [$zeit(h''(t)) = -g$], [Differentialgleichung: gesucht ist eine *Funktion*],
-    [$display(zeit((partial^2 u) / (partial t^2)) = c^2 ort((partial^2 u) / (partial x^2)))$], [Wellengleichung: Lösung meistens nur mit dem *Computer*],
   )
 }
+
+#v(1fr)
+#align(center, box(fill: mint.lighten(50%), inset: 0.6em, radius: 8pt, text(size: 26pt)[$ zeit((partial^2 u) / (partial t^2)) = c^2 ort((partial^2 u) / (partial x^2)) $]))
+#v(1fr)
 
 #speaker-note[Zurück zur Ziel-Folie: Jetzt können wir die Gleichung lesen. Und die Brücke zum zweiten Teil: Für die Saite kann man die Lösung von Hand finden, für eine Platte mit Schraube, eine Geige oder ein Erdbeben nicht.]
 
