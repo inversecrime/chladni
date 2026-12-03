@@ -31,20 +31,19 @@
   // Logos der Universität und der Phil.-Nat. Fakultät (offizielle SVGs von unibas.ch / philnat.unibas.ch), weiss im dunklen Kopf jeder Folie
   header-right: self => box(height: 1em, stack(dir: ltr, spacing: 0.7em,
     image("images/logo_philnat_white.svg", height: 1.15em),
-    align(horizon, text(size: 7pt, fill: white, weight: "medium", top-edge: "cap-height")[Philosophisch-Naturwissenschaftliche \ Fakultät]),
+    align(horizon, text(size: 7pt, fill: white, weight: "medium", top-edge: "cap-height")[Departement Mathematik und Informatik \ Universität Basel]),
     h(0.6em),
     image("images/logo_unibas_white.svg", height: 1.15em))),
   // Fusszeile: die Bildquellen der Folie (siehe credit), sonst das Departement
   footer: self => context {
     let sources = query(<credit>).filter(m => m.location().page() == here().page())
-    if sources.len() > 0 { [Bildquellen: #sources.map(m => m.value).dedup().join("; ")] } else { self.info.institution }
+    if sources.len() > 0 { [Bildquellen: #sources.map(m => m.value).dedup().join("; ")] }
   },
   config-info(
     title: [Wellen machen Unsichtbares sichtbar],
     subtitle: [Numerische Analysis der Wellengleichung],
     author: [Martin Ramm, Mauro Morini],
     date: none,
-    institution: [Departement Mathematik und Informatik, Universität Basel],
   ),
   // Fett nicht einfärben: Rot und Blau sind für den Farbcode (Zeit/Ort) reserviert
   config-methods(alert: (self: none, it) => it),
@@ -94,7 +93,7 @@
   v(1.2em)
   stack(dir: ltr, spacing: 0.5em,
     image("images/logo_philnat.svg", height: 3em),
-    align(horizon, text(size: 11pt, weight: "medium")[Philosophisch-Naturwissenschaftliche \ Fakultät]),
+    align(horizon, text(size: 11pt, weight: "medium")[Departement Mathematik und Informatik \ Universität Basel]),
     h(2em),
     image("images/logo_unibas.svg", height: 3em))
 })
@@ -158,11 +157,11 @@
   Fast alle Gesetze der Physik sind solche Gleichungen (\"partielle Differentialgleichungen\"): \
   Licht, Wärme, Strömungen, Quanten, Gravitation, ...
   #v(0.6em)
-  Ob Navier--Stokes immer eine glatte Lösung hat, weiss niemand: \
-  Darauf ist ein Preis von *1 Million Dollar* ausgesetzt.
+  Navier--Stokes (Strömungen): seit 2000 ein offenes *1-Million-Dollar*-Problem. \
+  Im September 2026 hat eine *KI* von OpenAI einen Beweis vorgelegt -- er wird noch geprüft.
 ]
 
-#speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen; nach etwa zehn Minuten können die Schüler sie lesen. Trivia: Maxwell-, Wärme-, Navier-Stokes-, Schrödinger- und Einstein-Gleichungen sind alle partielle Differentialgleichungen. Navier-Stokes (3D): eines der sieben Millennium-Probleme des Clay-Instituts (2000), 1 Mio. Dollar. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
+#speaker-note[Die Gleichung absichtlich zuerst als «fremde Schrift» zeigen; nach etwa zehn Minuten können die Schüler sie lesen. Trivia: Maxwell-, Wärme-, Navier-Stokes-, Schrödinger- und Einstein-Gleichungen sind alle partielle Differentialgleichungen. Navier-Stokes (3D): eines der sieben Millennium-Probleme des Clay-Instituts (2000), 1 Mio. Dollar. Am 8.9.2026 hat OpenAI einen von einem internen KI-Modell erzeugten Beweis veröffentlicht; Stand Dezember 2026 noch nicht unabhängig bestätigt, Clay führt das Problem weiter als offen, und es gibt einen Prioritätsstreit. Am Ende des Kapitels kommt sie wieder, dann mit Wörtern darunter. Ausrechnen müssen sie nichts, nur lesen. Die meisten kennen noch keine Ableitungen: Wir bauen alles aus «Steigung einer Geraden» auf.]
 
 // ---------------------------------------------------------------------------------------------
 // Mathe-Teil in sieben Schritten: 1 Funktionen, 2 Ableitung, 3 zweite Ableitung,
