@@ -17,7 +17,11 @@
 
 #show: metropolis-theme.with(
   aspect-ratio: "16-9",
-  footer: self => self.info.institution,
+  // Fusszeile: die Bildquellen der Folie (siehe credit), sonst das Departement
+  footer: self => context {
+    let sources = query(<credit>).filter(m => m.location().page() == here().page())
+    if sources.len() > 0 { [Bildquellen: #sources.map(m => m.value).dedup().join("; ")] } else { self.info.institution }
+  },
   config-info(
     title: [Wellen machen Unsichtbares sichtbar],
     subtitle: [Numerische Analysis der Wellengleichung],
@@ -51,12 +55,12 @@
 
 // Kleine Helfer
 #let caption(body) = text(size: 11pt, fill: dark.lighten(25%), body)
-// source: Bildquelle (Autor, Lizenz), steht klein unter der Bildunterschrift
-#let photo(path, label, source: none, ..args) = figure(
-  image(path, ..args),
-  caption: caption(label) + if source != none { linebreak() + text(size: 8pt, fill: dark.lighten(40%), source) },
-  supplement: none, numbering: none, gap: 0.4em,
-)
+// source: Bildquelle (Autor, Lizenz). Sie erscheint unten auf der Folie (in der Fusszeile, siehe credit).
+#let credit(body) = [#metadata(body) <credit>]
+#let photo(path, label, source: none, ..args) = {
+  figure(image(path, ..args), caption: caption(label), supplement: none, numbering: none, gap: 0.4em)
+  if source != none { credit(source) }
+}
 #let boxed(body, fill: mint.lighten(60%)) = box(fill: fill, inset: 0.7em, radius: 6pt, body)
 // Die Animationen laufen im Browser auf der Website (im Unterricht dort öffnen, nicht im PDF):
 // https://inversecrime.github.io/chladni/presentation/
@@ -149,7 +153,6 @@
   #image("figures/line_slope.svg", width: 100%)
 ][
   #set align(horizon)
-  *Steigungsdreieck:*
   $ "Steigung" = "nach oben" / "nach rechts" $
 ]
 
@@ -162,8 +165,8 @@
 ][
   #set align(center + horizon)
   #image("images/sign_steigung.svg", width: 70%)
-  #caption[Signal «Starke Steigung»] \
-  #text(size: 8pt, fill: dark.lighten(40%))[ASTRA, gemeinfrei]
+  #caption[Signal «Starke Steigung»]
+  #credit[Signal: ASTRA, gemeinfrei]
 
   #v(0.5em)
   10 % = Steigung 0.10
@@ -173,11 +176,11 @@
 
 == 2 · Die Ableitung
 
-#slide(composer: (1.6fr, 1fr))[
+#slide(composer: (1fr, 1.1fr))[
   #image("figures/tangent_notation.svg", width: 100%)
 ][
   #set align(horizon)
-  Steigung der Tangente \ an der Stelle $x$:
+  #box[Steigung der Tangente an der Stelle $x$:]
 
   #v(0.3em)
   #align(center)[#text(size: 26pt)[$display(ort((d f) / (d x)))$] #h(0.6em) oder kurz #h(0.6em) #text(size: 26pt)[$ort(f'(x))$]]
@@ -200,12 +203,12 @@
 
 #uncover("4-")[
   #align(center)[
-    #boxed[$Delta$ wird winzig → $d$: #h(0.5em) $ort((d f) / (d x)) = ort(f'(x)) = $ Steigung der Tangente]
+    #boxed[Für unendlich kleines $Delta x$ schreibt man $d$ statt $Delta$: \ #text(size: 24pt)[$display(ort((d f) / (d x))) = ort(f'(x))$] = Steigung der Tangente]
     #h(1em) #animation("ableitung.html")[Animation]
   ]
 ]
 
-#speaker-note[Zwei Punkte auf der Kurve, Steigungsdreieck wie bei der Geraden: Δf durch Δx. Jetzt schieben wir den zweiten Punkt immer näher: Die Sekante dreht sich zur Tangente. Ein «unendlich kleines Δ» schreibt man d. Darum df/dx. Oft schreibt man kürzer f'(x), vielleicht habt ihr das schon gesehen. Das gilt für glatte Kurven, bei einem Knick gibt es keine eindeutige Tangente (Zusatz-Animation «Hineinzoomen»).]
+#speaker-note[Zwei Punkte auf der Kurve, Steigungsdreieck wie bei der Geraden: Δf durch Δx. Jetzt schieben wir den zweiten Punkt immer näher: Die Sekante dreht sich zur Tangente. Für ein unendlich kleines Δx schreibt man d statt Δ. Darum df/dx. Oft schreibt man kürzer f'(x), vielleicht habt ihr das schon gesehen. Das gilt für glatte Kurven, bei einem Knick gibt es keine eindeutige Tangente (Zusatz-Animation «Hineinzoomen»).]
 
 == 2 · Vielleicht schon gesehen
 

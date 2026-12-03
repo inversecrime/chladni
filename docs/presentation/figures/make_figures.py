@@ -261,11 +261,11 @@ def delta_steps():
             ax.plot([x0, x1, x1], [road(x0), road(x0), road(x1)], color=DARK, lw=1.3, ls="--")
             ax.text((x0 + x1) / 2, road(x0) - 0.28, r"$\Delta x$", ha="center", fontsize=15)
             ax.text(x1 + 0.08, (road(x0) + road(x1)) / 2, r"$\Delta f$", va="center", fontsize=15)
-            ax.set_title(rf"$\Delta f / \Delta x = {slope:.2f}$", fontsize=15, color=BLUE)
+            ax.set_title(rf"$\dfrac{{\Delta f}}{{\Delta x}} = {slope:.2f}$", fontsize=17, color=BLUE)
         else:
             line = np.array([x0 - 1.2, x0 + 1.5])
             ax.plot(line, road(x0) + road_derivative(x0) * (line - x0), color=DARK, lw=2)
-            ax.set_title(rf"$df / dx = {road_derivative(x0):.2f}$", fontsize=15, color=BLUE)
+            ax.set_title(rf"$\dfrac{{df}}{{dx}} = {road_derivative(x0):.2f}$", fontsize=17, color=BLUE)
         ax.set_xlim(0, 4.5)
         ax.set_ylim(0.6, 3.4)
         ax.set_xticks([])
