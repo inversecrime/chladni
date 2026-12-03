@@ -292,23 +292,28 @@ def x_squared():
     save(fig, "x_squared.svg")
 
 
-def profile_curvature():
-    """Second derivative on the road profile: hill (f'' < 0) and valley (f'' > 0)."""
-    x = np.linspace(0, 8, 400)
-    second = -0.648 * np.sin(0.9 * x)
-    fig, ax = plt.subplots(figsize=(7, 3.6))
-    ax.fill_between(x, 0, road(x), color=MINT, alpha=0.5, lw=0)
-    ax.plot(x, road(x), color=BLUE, lw=3)
-    hill, valley = np.pi / 2 / 0.9, 3 * np.pi / 2 / 0.9
-    ax.text(hill, road(hill) + 0.3, "Hügel: $f'' < 0$", ha="center", color=BLUE, fontsize=14)
-    ax.text(valley, road(valley) - 0.55, "Tal: $f'' > 0$", ha="center", color=BLUE, fontsize=14)
-    ax.set_xlabel("Strecke $x$")
-    ax.set_ylabel("Höhe $f(x)$")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    ax.set_xlim(0, 8)
-    ax.set_ylim(0, 3.6)
-    save(fig, "profile_curvature.svg")
+def higher_derivatives():
+    """f(x) = (x^3 - 3x)/3 and its first three derivatives in a 2x2 grid, tangents at one point."""
+    x = np.linspace(-2.2, 2.2, 300)
+    funcs = [lambda x: (x**3 - 3 * x) / 3, lambda x: x**2 - 1, lambda x: 2 * x, lambda x: 2 + 0 * x]
+    titles = ["$f(x)$", r"$f\,'(x) = \dfrac{df}{dx}$", r"$f\,''(x) = \dfrac{d^2f}{dx^2}$", r"$f\,'''(x)$"]
+    x0 = 0.9
+    fig, axes = plt.subplots(2, 2, figsize=(9, 5.4), layout="constrained")
+    for k, ax in enumerate(axes.flat):
+        ax.plot(x, funcs[k](x), color=BLUE, lw=4)
+        if k < 3:
+            slope = funcs[k + 1](x0)
+            line = np.array([x0 - 0.8, x0 + 0.8])
+            ax.plot(line, funcs[k](x0) + slope * (line - x0), color=DARK, lw=2)
+        ax.plot([x0], [funcs[k](x0)], "o", color=DARK, ms=11, zorder=5)
+        ax.axhline(0, color=GRAY, lw=0.8)
+        ax.set_title(titles[k], fontsize=26, color=BLUE)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        lo, hi = funcs[k](x).min(), funcs[k](x).max()
+        pad = 0.2 * max(hi - lo, 2)
+        ax.set_ylim(min(lo, 0) - pad, max(hi, 0) + pad)
+    save(fig, "higher_derivatives.svg")
 
 
 def x_squared_equals_4():
@@ -892,7 +897,7 @@ if __name__ == "__main__":
     tangent_notation()
     delta_steps()
     x_squared()
-    profile_curvature()
+    higher_derivatives()
     x_squared_equals_4()
     throws()
     topo_map()

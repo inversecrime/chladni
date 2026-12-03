@@ -15,7 +15,18 @@
 #let red = rgb("#D20537")
 #let blue = rgb("#1F6F8B")
 
+// Animationen: Knöpfe immer an derselben Stelle (unten rechts über der Fusszeile), siehe animation()
+#let anim-base = "https://inversecrime.github.io/chladni/presentation/animations/"
+#let anim-button(file, label) = link(anim-base + file, box(fill: rgb("#2D373C"), inset: (x: 0.6em, y: 0.35em), radius: 4pt, text(fill: white, size: 13pt)[▶ Animation]))
+#let anim-foreground = context {
+  let anims = query(<anim>).filter(m => m.location().page() == here().page())
+  if anims.len() > 0 {
+    place(bottom + right, dx: -1.2em, dy: -2.4em, stack(dir: ttb, spacing: 0.3em, ..anims.map(m => anim-button(m.value.file, m.value.label))))
+  }
+}
+
 #show: metropolis-theme.with(
+  config-page(foreground: anim-foreground),
   aspect-ratio: "16-9",
   // Fusszeile: die Bildquellen der Folie (siehe credit), sonst das Departement
   footer: self => context {
@@ -63,9 +74,9 @@
 }
 #let boxed(body, fill: mint.lighten(60%)) = box(fill: fill, inset: 0.7em, radius: 6pt, body)
 // Die Animationen laufen im Browser auf der Website (im Unterricht dort öffnen, nicht im PDF):
-// https://inversecrime.github.io/chladni/presentation/
-#let anim-base = "https://inversecrime.github.io/chladni/presentation/animations/"
-#let animation(file, label) = link(anim-base + file, box(fill: dark, inset: (x: 0.6em, y: 0.35em), radius: 4pt, text(fill: white, size: 13pt)[▶ #label]))
+// https://inversecrime.github.io/chladni/presentation/ . animation() merkt sich nur die Datei; der Knopf
+// erscheint unten rechts auf der Folie (anim-foreground oben).
+#let animation(file, label) = [#metadata((file: file, label: label)) <anim>]
 // Website mit Simulationen und Folien. Die kurze Adresse (z.B. von tinyurl.com) zeigt auf `website`;
 // solange es keine gibt, wird `website` selbst angezeigt.
 #let website = "https://mauromorini.github.io/chladni-plate-simulation/"
@@ -180,13 +191,13 @@
   #image("figures/tangent_notation.svg", width: 100%)
 ][
   #set align(horizon)
-  #box[Steigung der Tangente an der Stelle $x$:]
+  Die Steigung der Tangente an der Stelle $x$ heisst *Ableitung*.
 
-  #v(0.3em)
-  #align(center)[#text(size: 26pt)[$display(ort((d f) / (d x)))$] #h(0.6em) oder kurz #h(0.6em) #text(size: 26pt)[$ort(f'(x))$]]
+  #v(0.5em)
+  Man schreibt
 
-  #v(0.3em)
-  heisst *Ableitung*
+  #v(0.2em)
+  #align(center)[#text(size: 26pt)[$display(ort((d f) / (d x)))$] #h(0.6em) oder kurz #h(0.6em) #text(size: 26pt)[$ort(f'(x))$].]
 ]
 
 #speaker-note[Ein Punkt auf der Kurve, die Tangente dort, ihr Steigungsdreieck: 1 nach rechts, 0.8 nach oben. Diese Zahl heisst Ableitung an der Stelle x. Zwei Schreibweisen: df/dx oder kurz f'(x) («f Strich»). Vielleicht habt ihr f' schon gesehen. Warum df/dx? Das zeigt die nächste Folie.]
@@ -203,8 +214,10 @@
 
 #uncover("4-")[
   #align(center)[
-    #boxed[Für unendlich kleines $Delta x$ schreibt man $d$ statt $Delta$: \ #text(size: 24pt)[$display(ort((d f) / (d x))) = ort(f'(x))$] = Steigung der Tangente]
-    #h(1em) #animation("ableitung.html")[Animation]
+    Für unendlich kleines $Delta x$ schreibt man $d$ statt $Delta$:
+    #v(0.1em)
+    #text(size: 28pt)[$display(ort((d f) / (d x))) = ort(f'(x))$]
+    #animation("ableitung.html")[Animation: Sekante wird Tangente]
   ]
 ]
 
@@ -226,20 +239,15 @@
 
 #speaker-note[Für alle, die Ableitungen schon kennen. Wer nicht: Man kann es an den Tangenten ablesen, bei x = 0 flach, bei x = 1.5 Steigung 3, bei x = −1 Steigung −2. Ausrechnen müssen wir heute nichts.]
 
-== 3 · Die zweite Ableitung: Krümmung
+== 3 · Höhere Ableitungen
 
-#slide(composer: (1.6fr, 1fr))[
-  #image("figures/profile_curvature.svg", width: 100%)
-][
-  #set align(horizon)
-  Zweimal ableiten:
-  $ ort((d^2 f) / (d x^2)) = ort(f''(x)) $
+#align(center, image("figures/higher_derivatives.svg", height: 7.2cm))
 
-  #v(0.3em)
-  Wie ändert sich die Steigung? \ → *Krümmung*
-]
+#align(center)[Die Ableitung der Ableitung: #h(0.4em) #text(size: 24pt)[$ort(f''(x)) = display(ort((d^2 f) / (d x^2)))$]]
 
-#speaker-note[Auf dem Hügel: erst bergauf, oben flach, dann bergab. Die Steigung nimmt ab, also f'' < 0. Im Tal nimmt die Steigung zu, f'' > 0. Gerade Strasse: f'' = 0. Bei x² ist f'' = 2: überall nach oben gekrümmt. Die Schreibweise d²f/dx² heisst einfach «zweimal ableiten», d/dx(df/dx).]
+#animation("hoehere.html")[Animation: höhere Ableitungen]
+
+#speaker-note[In der Animation läuft ein Punkt von links nach rechts. Die Steigung der Tangente oben links ist der Wert oben rechts: So entsteht f' Stück für Stück. Dasselbe noch einmal mit f' ergibt f'', und mit f'' ergibt f'''. Bei x³ − 3x wird es immer einfacher: Parabel, Gerade, Konstante. Wichtig für später: f'' sagt, wie die Kurve gebogen ist. Wo f'' < 0 ist, biegt sich f nach unten (Hügel), wo f'' > 0 ist, nach oben (Tal). Das brauchen wir bei der Wellengleichung (Krümmung).]
 
 == 4 · Eine Gleichung: gesucht ist eine Zahl
 
